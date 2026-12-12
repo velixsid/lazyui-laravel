@@ -85,7 +85,10 @@
                         </svg>
                     </x-slot:icon>
                     <x-lazy::layout.nav.item href="{{ route('templates.crud.index') }}" :active="request()->routeIs('templates.crud.*')">
-                        CRUD
+                        CRUD (Page)
+                    </x-lazy::layout.nav.item>
+                    <x-lazy::layout.nav.item href="{{ route('templates.crud-single.index') }}" :active="request()->routeIs('templates.crud-single.*')">
+                        CRUD (Single Page)
                     </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
             </x-lazy::layout.nav.group>
