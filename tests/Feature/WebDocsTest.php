@@ -211,3 +211,51 @@ it('renders the full-page crud template demos and supports user crud lifecycle',
     $this->deleteJson('/templates/crud', ['ids' => [$toastUser->id]])
         ->assertOk();
 });
+
+it('renders the single-page crud template demo and supports full json lifecycle', function () {
+    $this->get('/templates/crud-single')
+        ->assertOk()
+        ->assertSee('users-single-table')
+        ->assertSee('users-single-sheet')
+        ->assertSee('users-single-view-sheet')
+        ->assertSee('data-ajax="true"', false)
+        ->assertSee('data-toast="each"', false);
+
+    $createdId = $this->postJson('/templates/crud-single', [
+        'name' => 'Single Page User',
+        'email' => 'demo-crud-single@example.com',
+        'role' => 'Designer',
+        'status' => 'active',
+        'salary' => 72000,
+    ])->assertCreated()
+        ->assertJsonPath('data.name', 'Single Page User')
+        ->assertJsonMissingPath('redirect')
+        ->json('data.id');
+
+    $this->getJson("/templates/crud-single/{$createdId}")
+        ->assertOk()
+        ->assertJsonPath('data.email', 'demo-crud-single@example.com');
+
+    $this->getJson("/templates/crud-single/{$createdId}/edit")
+        ->assertOk()
+        ->assertJsonPath('data.role', 'Designer');
+
+    $this->getJson('/templates/crud-single?draw=1')
+        ->assertOk()
+        ->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
+
+    $this->putJson("/templates/crud-single/{$createdId}", [
+        'name' => 'Single Page User Updated',
+        'email' => 'demo-crud-single@example.com',
+        'role' => 'Admin',
+        'status' => 'pending',
+        'salary' => 95000,
+    ])->assertOk()
+        ->assertJsonPath('data.name', 'Single Page User Updated')
+        ->assertJsonPath('data.status', 'pending')
+        ->assertJsonMissingPath('redirect');
+
+    $this->deleteJson('/templates/crud-single', ['ids' => [$createdId]])
+        ->assertOk()
+        ->assertJsonPath('deleted', 1);
+});

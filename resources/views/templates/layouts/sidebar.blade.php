@@ -44,6 +44,21 @@
                     </x-slot:icon>
                     CRUD (Page)
                 </x-lazy::layout.nav.item>
+
+                <x-lazy::layout.nav.item
+                    href="{{ route('templates.crud-single.index') }}"
+                    :active="request()->routeIs('templates.crud-single.*')"
+                    :navigate="true"
+                >
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                            <path d="M15 4v16" />
+                            <path d="M7 9h4M7 13h4" />
+                        </svg>
+                    </x-slot:icon>
+                    CRUD (Single Page)
+                </x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
 
             <x-lazy::layout.nav.group label="Documentation" variant="label" collapsible open>

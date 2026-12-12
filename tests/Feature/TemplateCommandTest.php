@@ -126,6 +126,53 @@ it('generates a panel crud template with create, show, edit, and _form views', f
         ->not->toContain('@push(\'scripts\')');
 });
 
+it('generates a single-page sheet crud template with json show/edit endpoints', function () {
+    $this->cleanupPaths = [
+        app_path('Http/Controllers/SampleProductController.php'),
+        resource_path('views/sample-products'),
+    ];
+
+    $this->artisan('lazy:template', [
+        'template' => 'crud-single',
+        '--resource' => 'sample-products',
+        '--model' => 'SampleProduct',
+        '--force' => true,
+        '--skip-components' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(app_path('Http/Controllers/SampleProductController.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-products/index.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-products/create.blade.php')))->toBeFalse()
+        ->and(File::exists(resource_path('views/sample-products/edit.blade.php')))->toBeFalse()
+        ->and(File::exists(resource_path('views/sample-products/show.blade.php')))->toBeFalse()
+        ->and(File::exists(resource_path('views/sample-products/_form.blade.php')))->toBeFalse();
+
+    $controller = File::get(app_path('Http/Controllers/SampleProductController.php'));
+    expect($controller)
+        ->toContain('public function index(Request $request): View|JsonResponse')
+        ->toContain('public function store(Request $request): JsonResponse')
+        ->toContain('public function show(SampleProduct $sampleProduct): JsonResponse')
+        ->toContain('public function edit(SampleProduct $sampleProduct): JsonResponse')
+        ->toContain('public function update(Request $request, SampleProduct $sampleProduct): JsonResponse')
+        ->toContain('public function destroy(Request $request): JsonResponse')
+        ->not->toContain('public function create(');
+
+    $view = File::get(resource_path('views/sample-products/index.blade.php'));
+    expect($view)
+        ->toContain('<x-lazy::datatable')
+        ->toContain('<x-lazy::sheet id="sample-products-sheet"')
+        ->toContain('<x-lazy::sheet id="sample-products-view-sheet"')
+        ->toContain('window.LazyForm.get(\'sample-products-form\')')
+        ->toContain('data-dt-delete="{row.id}"')
+        ->toContain('data-dt-delete="{bulk.ids}"');
+
+    $routes = File::get(base_path('routes/web.php'));
+    expect($routes)
+        ->toContain("Route::delete('sample-products'")
+        ->toContain("->only(['index', 'store', 'show', 'edit', 'update'])");
+});
+
 it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',
