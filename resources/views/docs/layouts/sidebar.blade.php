@@ -93,6 +93,9 @@
                     <x-lazy::layout.nav.item href="{{ route('docs.template', 'auth-split') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'auth-split'" :navigate="true">
                         Auth (Split)
                     </x-lazy::layout.nav.item>
+                    <x-lazy::layout.nav.item href="{{ route('docs.template', 'auth-full') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'auth-full'" :navigate="true">
+                        Auth (Full)
+                    </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
             </x-lazy::layout.nav.group>
 

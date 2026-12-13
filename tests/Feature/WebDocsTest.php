@@ -325,6 +325,57 @@ it('renders template documentation pages with install commands and demo buttons'
         ->assertSee('Open Live Demo')
         ->assertSee('2FA Challenge');
 
+    $this->get('/docs/templates/auth-full')
+        ->assertOk()
+        ->assertSee('Auth (Full Screen)')
+        ->assertSee('php artisan lazy:template auth-full')
+        ->assertSee('Open Live Demo')
+        ->assertSee('2FA Challenge');
+
     $this->get('/docs/templates/unknown-template')
         ->assertNotFound();
+});
+
+it('renders all auth-full template demo views', function () {
+    $this->get('/templates/auth-full')
+        ->assertRedirect('/templates/auth-full/login');
+
+    $this->get('/templates/auth-full/login')
+        ->assertOk()
+        ->assertSee('Welcome back!')
+        ->assertSee('Sign in')
+        ->assertSee('Single sign-on (SSO)')
+        ->assertSee('/templates/auth-full/register', false)
+        ->assertSee('/templates/auth-full/forgot-password', false);
+
+    $this->get('/templates/auth-full/register')
+        ->assertOk()
+        ->assertSee('Create your account')
+        ->assertSee('Confirm password')
+        ->assertSee('/templates/auth-full/login', false);
+
+    $this->get('/templates/auth-full/forgot-password')
+        ->assertOk()
+        ->assertSee('Forgot password')
+        ->assertSee('Send reset link')
+        ->assertSee('/templates/auth-full/login', false);
+
+    $this->get('/templates/auth-full/reset-password/demo-token')
+        ->assertOk()
+        ->assertSee('Reset your password')
+        ->assertSee('value="demo-token"', false);
+
+    $this->get('/templates/auth-full/verify-email')
+        ->assertOk()
+        ->assertSee('Verify your email')
+        ->assertSee('Resend verification email');
+
+    $this->get('/templates/auth-full/confirm-password')
+        ->assertOk()
+        ->assertSee('Confirm your password');
+
+    $this->get('/templates/auth-full/two-factor-challenge')
+        ->assertOk()
+        ->assertSee('Two-factor authentication')
+        ->assertSee('Use a recovery code');
 });

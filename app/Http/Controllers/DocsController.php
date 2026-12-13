@@ -226,6 +226,48 @@ class DocsController extends Controller
                 ],
                 'tips' => 'Switching between Login, Register, and Forgot Password uses wire:navigate with @persist, so the right-side pixel animation keeps running smoothly without reloading.',
             ],
+            'auth-full' => [
+                'title' => 'Auth (Full Screen)',
+                'badge' => 'Standalone Views',
+                'description' => 'Centered full-screen monochrome authentication views (Login, Register, Forgot/Reset Password, Email Verification, Confirm Password, and 2FA OTP) with ambient corner glows, pill buttons, and Route::view() routes.',
+                'demo_url' => route('templates.auth-full.login'),
+                'demo_label' => 'Open Live Demo',
+                'demo_links' => [
+                    ['label' => 'Login', 'url' => route('templates.auth-full.login')],
+                    ['label' => 'Register', 'url' => route('templates.auth-full.register')],
+                    ['label' => 'Forgot Password', 'url' => route('templates.auth-full.password.request')],
+                    ['label' => 'Reset Password', 'url' => route('templates.auth-full.password.reset', ['token' => 'demo-token'])],
+                    ['label' => 'Verify Email', 'url' => route('templates.auth-full.verification.notice')],
+                    ['label' => 'Confirm Password', 'url' => route('templates.auth-full.password.confirm')],
+                    ['label' => '2FA Challenge', 'url' => route('templates.auth-full.two-factor.login')],
+                ],
+                'quick_command' => 'php artisan lazy:template auth-full',
+                'flags_command' => 'php artisan lazy:template auth-full --resource=auth --no-interaction',
+                'standalone_command' => 'php artisan lazy:template auth-full --resource=auth',
+                'custom_layout_command' => 'php artisan lazy:template auth-full --resource=auth --panel=admin',
+                'preview_url' => '/auth/login',
+                'requires' => ['alert', 'button', 'checkbox', 'form', 'input', 'otp-input', 'toast'],
+                'steps' => [
+                    [
+                        'title' => '1. Run the command',
+                        'body' => 'This template creates its own full-viewport guest layout with ambient monochrome corner glows — no model or existing layout required.',
+                    ],
+                    [
+                        'title' => '2. Preview the pages',
+                        'body' => 'Open /auth/login, /auth/register, or /auth/two-factor-challenge right away. All 7 GET routes are added automatically via Route::view().',
+                    ],
+                    [
+                        'title' => '3. Connect your auth backend',
+                        'body' => 'No controller is generated. Update each form\'s action="..." attribute to point to Laravel Fortify, Breeze, or your own POST routes.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'Full Guest Layout', 'path' => 'resources/views/auth/layout.blade.php', 'note' => 'Centered full-screen layout with top-left Back button, theme toggle, ambient glows, and <x-lazy::toast />.'],
+                    ['name' => '7 Auth Views', 'path' => 'resources/views/auth/', 'note' => 'login, register, forgot-password, reset-password, verify-email, confirm-password, and two-factor-challenge.'],
+                    ['name' => 'View Routes', 'path' => 'routes/web.php', 'note' => 'Registers clean GET routes for all 7 auth pages.'],
+                ],
+                'tips' => 'Ideal when you want a focused, distraction-free login experience with pill-shaped primary actions and subtle ambient depth.',
+            ],
         ];
     }
 

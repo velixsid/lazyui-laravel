@@ -227,6 +227,43 @@ it('generates an auth-split template with pure blade views and idempotent view r
     expect(substr_count($routesAfter, "Route::view('login', 'sample-auth.login')->name('login')"))->toBe(1);
 });
 
+it('generates an auth-full template with pure blade views and idempotent view routes', function () {
+    $this->cleanupPaths = [
+        resource_path('views/sample-auth-full'),
+    ];
+
+    $this->artisan('lazy:template', [
+        'template' => 'auth-full',
+        '--resource' => 'sample-auth-full',
+        '--force' => true,
+        '--skip-components' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(app_path('Http/Controllers/SampleAuthFullController.php')))->toBeFalse()
+        ->and(File::exists(resource_path('views/sample-auth-full/layout.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/login.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/register.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/forgot-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/reset-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/verify-email.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/confirm-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth-full/two-factor-challenge.blade.php')))->toBeTrue();
+
+    $loginView = File::get(resource_path('views/sample-auth-full/login.blade.php'));
+    expect($loginView)
+        ->toContain("@extends('sample-auth-full.layout')")
+        ->toContain('<x-lazy::form')
+        ->toContain('<x-lazy::input')
+        ->toContain('shape="pill"')
+        ->toContain('Single sign-on (SSO)');
+
+    $routes = File::get(base_path('routes/web.php'));
+    expect($routes)
+        ->toContain("Route::view('login', 'sample-auth-full.login')->name('login')")
+        ->toContain("Route::view('two-factor-challenge', 'sample-auth-full.two-factor-challenge')->name('two-factor.login')");
+});
+
 it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',

@@ -27,4 +27,15 @@ Route::prefix('templates')->name('templates.')->group(function () {
         Route::view('confirm-password', 'templates.auth-split.confirm-password')->name('password.confirm');
         Route::view('two-factor-challenge', 'templates.auth-split.two-factor-challenge')->name('two-factor.login');
     });
+
+    Route::prefix('auth-full')->name('auth-full.')->group(function () {
+        Route::redirect('/', '/templates/auth-full/login');
+        Route::view('login', 'templates.auth-full.login')->name('login');
+        Route::view('register', 'templates.auth-full.register')->name('register');
+        Route::view('forgot-password', 'templates.auth-full.forgot-password')->name('password.request');
+        Route::view('reset-password/{token}', 'templates.auth-full.reset-password')->name('password.reset');
+        Route::view('verify-email', 'templates.auth-full.verify-email')->name('verification.notice');
+        Route::view('confirm-password', 'templates.auth-full.confirm-password')->name('password.confirm');
+        Route::view('two-factor-challenge', 'templates.auth-full.two-factor-challenge')->name('two-factor.login');
+    });
 });
