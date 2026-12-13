@@ -5,7 +5,7 @@ description: "Developer guidelines for building and maintaining the LazyUI Larav
 
 # LazyUI Package Development
 
-Internal guidelines for developers building and maintaining the **`ilsyaa/lazyui`** package in `packages/lazyui/`.
+Internal guidelines for developers building and maintaining the **`velixs/lazyui`** package in `packages/lazyui/`.
 
 ---
 

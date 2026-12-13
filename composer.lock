@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ce84362cae1ca6337a19e40b53d60a55",
+    "content-hash": "cf02588b793e4dac9620ba5513067bb0",
     "packages": [
         {
             "name": "brick/math",
@@ -6866,46 +6866,6 @@
             "time": "2026-01-28T22:20:33+00:00"
         },
         {
-            "name": "ilsyaa/lazyui",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/lazyui",
-                "reference": "4a4fb13008b9ca650463eafa16cdafa562d6aab1"
-            },
-            "require": {
-                "livewire/livewire": "^4.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "LazyUI\\LazyServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "LazyUI\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ilsyaa",
-                    "email": "ilsyaa@proton.me",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Beautifully designed components that you can copy and paste into your apps. Accessible. Customizable. Open Source.",
-            "homepage": "https://github.com/ilsyaa/lazyui",
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
             "name": "jean85/pretty-package-versions",
             "version": "2.1.1",
             "source": {
@@ -10515,6 +10475,46 @@
             "time": "2026-02-17T17:25:14+00:00"
         },
         {
+            "name": "velixs/lazyui",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/lazyui",
+                "reference": "2ef4e56d92701e8c42754a243ce7e86fd0868783"
+            },
+            "require": {
+                "livewire/livewire": "^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "LazyUI\\LazyServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "LazyUI\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ilsyaa",
+                    "email": "ilsyaa@proton.me",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Beautifully designed components that you can copy and paste into your apps. Accessible. Customizable. Open Source.",
+            "homepage": "https://github.com/velixsid/lazyui-laravel-package",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "webmozart/assert",
             "version": "2.5.1",
             "source": {
@@ -10584,7 +10584,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "ilsyaa/lazyui": 20
+        "velixs/lazyui": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

@@ -25,13 +25,13 @@ jobs:
           TOKEN: ${{ secrets.LAZYUI_PUSH_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::error::Missing LAZYUI_PUSH_TOKEN secret. Add a PAT with Contents (Read & Write) permission on ilsyaa/lazyui in repository secrets."
+            echo "::error::Missing LAZYUI_PUSH_TOKEN secret. Add a PAT with Contents (Read & Write) permission on velixsid/lazyui-laravel-package in repository secrets."
             exit 1
           fi
 
-      - name: Split packages/lazyui and push to ilsyaa/lazyui
+      - name: Split packages/lazyui and push to velixsid/lazyui-laravel-package
         env:
           TOKEN: ${{ secrets.LAZYUI_PUSH_TOKEN }}
         run: |
           git subtree split --prefix=packages/lazyui -b lazyui-split
-          git push "https://x-access-token:${TOKEN}@github.com/ilsyaa/lazyui.git" lazyui-split:main
+          git push "https://x-access-token:${TOKEN}@github.com/velixsid/lazyui-laravel-package.git" lazyui-split:main

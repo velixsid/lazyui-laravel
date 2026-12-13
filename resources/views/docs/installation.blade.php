@@ -11,7 +11,7 @@
 @endsection
 
 @php
-$composerCode = 'composer require ilsyaa/lazyui';
+$composerCode = 'composer require velixs/lazyui';
 
 $installCode = 'php artisan lazy:install';
 
@@ -79,7 +79,7 @@ $commandSummaryRows = [
                         </p>
                     </div>
                     <code class="shrink-0 self-start rounded-md bg-elevated px-2.5 py-1 font-mono text-xs text-primary">
-                        ilsyaa/lazyui
+                        velixs/lazyui
                     </code>
                 </div>
 

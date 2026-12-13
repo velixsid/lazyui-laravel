@@ -41,7 +41,7 @@
 
         {{-- GitHub Link --}}
         <a
-            href="https://github.com/ilsyaa/lazyui"
+            href="https://github.com/velixsid/lazyui-laravel"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
