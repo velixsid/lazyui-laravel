@@ -31,7 +31,6 @@
                         <x-lazy::button
                             href="{{ $template['demo_url'] }}"
                             size="sm"
-                            target="_blank"
                             class="whitespace-nowrap"
                         >
                             <x-slot:icon>
@@ -122,7 +121,6 @@
                             href="{{ $link['url'] }}"
                             size="sm"
                             variant="outline"
-                            target="_blank"
                         >
                             {{ $link['label'] }}
                         </x-lazy::button>
