@@ -7,6 +7,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::get('/', [DocsController::class, 'index'])->name('index');
     Route::get('/installation', [DocsController::class, 'installation'])->name('installation');
     Route::get('/motion', [DocsController::class, 'motion'])->name('motion');
+    Route::get('/templates/{slug}', [DocsController::class, 'template'])->name('template');
     Route::get('/demo/datatable', [DocsController::class, 'datatableDemo'])->name('demo.datatable');
     Route::get('/demo/command', [DocsController::class, 'commandDemo'])->name('demo.command');
     Route::post('/demo/tiptap/upload', [DocsController::class, 'tiptapUploadDemo'])->name('demo.tiptap.upload');

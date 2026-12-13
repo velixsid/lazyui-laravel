@@ -38,6 +38,20 @@ class DocsController extends Controller
         ]);
     }
 
+    public function template(string $slug): View
+    {
+        $templates = $this->templateCatalog();
+        $template = $templates[$slug] ?? null;
+
+        abort_unless(is_array($template), 404);
+
+        return view('docs.template', [
+            'navigation' => $this->navigation(),
+            'slug' => $slug,
+            'template' => $template,
+        ]);
+    }
+
     public function show(string $category, string $slug): View
     {
         $entry = config("docs.categories.{$category}.{$slug}");
@@ -93,6 +107,126 @@ class DocsController extends Controller
         }
 
         return $grouped;
+    }
+
+    /**
+     * Metadata catalog for template documentation pages (/docs/templates/{slug}).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function templateCatalog(): array
+    {
+        return [
+            'crud' => [
+                'title' => 'CRUD (Multi-Page)',
+                'badge' => 'Multi-Page',
+                'description' => 'Ready-to-use CRUD pages with a searchable DataTable and separate Create, Detail, and Edit pages.',
+                'demo_url' => route('templates.crud.index'),
+                'demo_label' => 'Open Live Demo',
+                'demo_links' => [
+                    ['label' => 'Table List (Index)', 'url' => route('templates.crud.index')],
+                    ['label' => 'Create Page', 'url' => route('templates.crud.create')],
+                ],
+                'quick_command' => 'php artisan lazy:template crud',
+                'flags_command' => 'php artisan lazy:template crud --resource=products --model=Product --panel=admin --no-interaction',
+                'preview_url' => '/admin/products',
+                'requires' => ['alert', 'badge', 'breadcrumb', 'button', 'card', 'datatable', 'dropdown', 'form', 'input', 'layout', 'toast'],
+                'steps' => [
+                    [
+                        'title' => '1. Run the command',
+                        'body' => 'Pick a URL name (--resource) and Eloquent model (--model). Add --panel=admin if you already installed a LazyUI preset like sidebar-inset or topbar.',
+                    ],
+                    [
+                        'title' => '2. Check your layout',
+                        'body' => 'With --panel=admin, views automatically use admin.layouts.app. Using your own layout? Pass --layout=layouts.app instead.',
+                    ],
+                    [
+                        'title' => '3. Open in browser',
+                        'body' => 'Routes and controller are wired automatically. Visit /admin/products (or /products without a panel) to start creating and editing records.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'Controller', 'path' => 'app/Http/Controllers/Admin/ProductController.php', 'note' => 'Handles table data, validation, create, update, and single/bulk delete.'],
+                    ['name' => '5 Blade Views', 'path' => 'resources/views/admin/products/', 'note' => 'index, create, show, edit, and a shared _form partial.'],
+                    ['name' => 'Routes', 'path' => 'routes/admin.php', 'note' => 'Automatically adds all CRUD routes (or routes/web.php if no panel).'],
+                ],
+                'tips' => 'If your Product model and database table already exist, LazyUI reads the table columns and builds the form inputs and validation rules for you automatically.',
+            ],
+            'crud-single' => [
+                'title' => 'CRUD (Single-Page Sheet)',
+                'badge' => 'Single-Page',
+                'description' => 'Everything on one page: a DataTable with slide-over Sheets for creating, viewing, and editing records without reloading the page.',
+                'demo_url' => route('templates.crud-single.index'),
+                'demo_label' => 'Open Live Demo',
+                'demo_links' => [
+                    ['label' => 'Single-Page Demo', 'url' => route('templates.crud-single.index')],
+                ],
+                'quick_command' => 'php artisan lazy:template crud-single',
+                'flags_command' => 'php artisan lazy:template crud-single --resource=products --model=Product --panel=admin --no-interaction',
+                'preview_url' => '/admin/products',
+                'requires' => ['alert', 'badge', 'button', 'datatable', 'dropdown', 'form', 'input', 'layout', 'sheet', 'toast'],
+                'steps' => [
+                    [
+                        'title' => '1. Run the command',
+                        'body' => 'Generate the single-page CRUD into your panel (--panel=admin) or root app (omit --panel).',
+                    ],
+                    [
+                        'title' => '2. Check your layout',
+                        'body' => 'The generated index.blade.php extends your panel layout (admin.layouts.app) or the layout you pass via --layout=...',
+                    ],
+                    [
+                        'title' => '3. Open in browser',
+                        'body' => 'Visit /admin/products. Clicking New, View, or Edit opens a slide-over Sheet and refreshes the table automatically after saving.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'JSON Controller', 'path' => 'app/Http/Controllers/Admin/ProductController.php', 'note' => 'Serves the page, DataTable JSON, and JSON endpoints for Create, Show, Edit, Update, and Delete.'],
+                    ['name' => '1 Blade View', 'path' => 'resources/views/admin/products/index.blade.php', 'note' => 'Contains the DataTable, Create/Edit Sheet form, and Detail Sheet.'],
+                    ['name' => 'Routes', 'path' => 'routes/admin.php', 'note' => 'Automatically registers index, store, show, edit, update, and delete routes.'],
+                ],
+                'tips' => 'Best choice when you want fast back-office data entry without jumping between separate Create and Edit pages.',
+            ],
+            'auth-split' => [
+                'title' => 'Auth (Split Screen)',
+                'badge' => 'Standalone Views',
+                'description' => 'Complete monochrome authentication screens (Login, Register, Forgot/Reset Password, Email Verification, Confirm Password, and 2FA OTP) with an animated pixel-space panel.',
+                'demo_url' => route('templates.auth-split.login'),
+                'demo_label' => 'Open Live Demo',
+                'demo_links' => [
+                    ['label' => 'Login', 'url' => route('templates.auth-split.login')],
+                    ['label' => 'Register', 'url' => route('templates.auth-split.register')],
+                    ['label' => 'Forgot Password', 'url' => route('templates.auth-split.password.request')],
+                    ['label' => 'Reset Password', 'url' => route('templates.auth-split.password.reset', ['token' => 'demo-token'])],
+                    ['label' => 'Verify Email', 'url' => route('templates.auth-split.verification.notice')],
+                    ['label' => 'Confirm Password', 'url' => route('templates.auth-split.password.confirm')],
+                    ['label' => '2FA Challenge', 'url' => route('templates.auth-split.two-factor.login')],
+                ],
+                'quick_command' => 'php artisan lazy:template auth-split',
+                'flags_command' => 'php artisan lazy:template auth-split --resource=auth --no-interaction',
+                'preview_url' => '/auth/login',
+                'requires' => ['alert', 'button', 'checkbox', 'form', 'input', 'otp-input', 'toast'],
+                'steps' => [
+                    [
+                        'title' => '1. Run the command',
+                        'body' => 'This template does not need a model or existing layout — it creates its own standalone split-screen guest layout.',
+                    ],
+                    [
+                        'title' => '2. Preview the pages',
+                        'body' => 'Open /auth/login, /auth/register, or /auth/two-factor-challenge right away. Routes are added automatically using Route::view().',
+                    ],
+                    [
+                        'title' => '3. Connect your auth backend',
+                        'body' => 'No controller is generated. Update each form\'s action="..." attribute to point to Laravel Fortify, Breeze, or your own POST routes.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'Split Guest Layout', 'path' => 'resources/views/auth/layout.blade.php', 'note' => '2-column layout with form on the left, theme toggle, and persistent animated pixel canvas on the right.'],
+                    ['name' => '7 Auth Views', 'path' => 'resources/views/auth/', 'note' => 'login, register, forgot-password, reset-password, verify-email, confirm-password, and two-factor-challenge.'],
+                    ['name' => 'View Routes', 'path' => 'routes/web.php', 'note' => 'Registers clean GET routes for all 7 auth pages.'],
+                ],
+                'tips' => 'Switching between Login, Register, and Forgot Password uses wire:navigate with @persist, so the right-side pixel animation keeps running smoothly without reloading.',
+            ],
+        ];
     }
 
     /**

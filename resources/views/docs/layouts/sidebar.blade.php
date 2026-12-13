@@ -77,18 +77,21 @@
                     </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
 
-                <x-lazy::layout.nav.group label="Templates" collapsible :open="request()->is('templates/*')">
+                <x-lazy::layout.nav.group label="Templates" collapsible :open="request()->is('docs/templates/*') || request()->is('templates/*')">
                     <x-slot:icon>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="3" />
                             <path d="M3 9h18M9 21V9" />
                         </svg>
                     </x-slot:icon>
-                    <x-lazy::layout.nav.item href="{{ route('templates.crud.index') }}" :active="request()->routeIs('templates.crud.*')">
+                    <x-lazy::layout.nav.item href="{{ route('docs.template', 'crud') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'crud'" :navigate="true">
                         CRUD (Page)
                     </x-lazy::layout.nav.item>
-                    <x-lazy::layout.nav.item href="{{ route('templates.crud-single.index') }}" :active="request()->routeIs('templates.crud-single.*')">
+                    <x-lazy::layout.nav.item href="{{ route('docs.template', 'crud-single') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'crud-single'" :navigate="true">
                         CRUD (Single Page)
+                    </x-lazy::layout.nav.item>
+                    <x-lazy::layout.nav.item href="{{ route('docs.template', 'auth-split') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'auth-split'" :navigate="true">
+                        Auth (Split)
                     </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
             </x-lazy::layout.nav.group>

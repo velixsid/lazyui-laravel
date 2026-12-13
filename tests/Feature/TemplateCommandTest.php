@@ -173,6 +173,60 @@ it('generates a single-page sheet crud template with json show/edit endpoints', 
         ->toContain("->only(['index', 'store', 'show', 'edit', 'update'])");
 });
 
+it('generates an auth-split template with pure blade views and idempotent view routes', function () {
+    $this->cleanupPaths = [
+        resource_path('views/sample-auth'),
+    ];
+
+    $this->artisan('lazy:template', [
+        'template' => 'auth-split',
+        '--resource' => 'sample-auth',
+        '--force' => true,
+        '--skip-components' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(app_path('Http/Controllers/SampleAuthController.php')))->toBeFalse()
+        ->and(File::exists(resource_path('views/sample-auth/layout.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/login.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/register.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/forgot-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/reset-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/verify-email.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/confirm-password.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-auth/two-factor-challenge.blade.php')))->toBeTrue();
+
+    $loginView = File::get(resource_path('views/sample-auth/login.blade.php'));
+    expect($loginView)
+        ->toContain("@extends('sample-auth.layout')")
+        ->toContain('<x-lazy::form')
+        ->toContain('<x-lazy::input')
+        ->toContain('<x-lazy::button')
+        ->toContain('Login with GitHub');
+
+    $routes = File::get(base_path('routes/web.php'));
+    expect($routes)
+        ->toContain("Route::view('login', 'sample-auth.login')->name('login')")
+        ->toContain("Route::view('register', 'sample-auth.register')->name('register')")
+        ->toContain("Route::view('forgot-password', 'sample-auth.forgot-password')->name('password.request')")
+        ->toContain("Route::view('reset-password/{token}', 'sample-auth.reset-password')->name('password.reset')")
+        ->toContain("Route::view('verify-email', 'sample-auth.verify-email')->name('verification.notice')")
+        ->toContain("Route::view('confirm-password', 'sample-auth.confirm-password')->name('password.confirm')")
+        ->toContain("Route::view('two-factor-challenge', 'sample-auth.two-factor-challenge')->name('two-factor.login')");
+
+    // Running again should not duplicate routes
+    $this->artisan('lazy:template', [
+        'template' => 'auth-split',
+        '--resource' => 'sample-auth',
+        '--force' => true,
+        '--skip-components' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    $routesAfter = File::get(base_path('routes/web.php'));
+    expect(substr_count($routesAfter, "Route::view('login', 'sample-auth.login')->name('login')"))->toBe(1);
+});
+
 it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',

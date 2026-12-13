@@ -259,3 +259,72 @@ it('renders the single-page crud template demo and supports full json lifecycle'
         ->assertOk()
         ->assertJsonPath('deleted', 1);
 });
+
+it('renders all auth-split template demo views', function () {
+    $this->get('/templates/auth-split')
+        ->assertRedirect('/templates/auth-split/login');
+
+    $this->get('/templates/auth-split/login')
+        ->assertOk()
+        ->assertSee('Email')
+        ->assertSee('Password')
+        ->assertSee('Login with GitHub')
+        ->assertSee('/templates/auth-split/register', false)
+        ->assertSee('/templates/auth-split/forgot-password', false);
+
+    $this->get('/templates/auth-split/register')
+        ->assertOk()
+        ->assertSee('Create account')
+        ->assertSee('Confirm password')
+        ->assertSee('/templates/auth-split/login', false);
+
+    $this->get('/templates/auth-split/forgot-password')
+        ->assertOk()
+        ->assertSee('Forgot password')
+        ->assertSee('Send reset link')
+        ->assertSee('/templates/auth-split/login', false);
+
+    $this->get('/templates/auth-split/reset-password/demo-token')
+        ->assertOk()
+        ->assertSee('Reset password')
+        ->assertSee('New password')
+        ->assertSee('value="demo-token"', false);
+
+    $this->get('/templates/auth-split/verify-email')
+        ->assertOk()
+        ->assertSee('Verify your email')
+        ->assertSee('Resend verification email');
+
+    $this->get('/templates/auth-split/confirm-password')
+        ->assertOk()
+        ->assertSee('Confirm your password');
+
+    $this->get('/templates/auth-split/two-factor-challenge')
+        ->assertOk()
+        ->assertSee('Two-factor authentication')
+        ->assertSee('Use a recovery code');
+});
+
+it('renders template documentation pages with install commands and demo buttons', function () {
+    $this->get('/docs/templates/crud')
+        ->assertOk()
+        ->assertSee('CRUD (Multi-Page)')
+        ->assertSee('php artisan lazy:template crud')
+        ->assertSee('Open Live Demo');
+
+    $this->get('/docs/templates/crud-single')
+        ->assertOk()
+        ->assertSee('CRUD (Single-Page Sheet)')
+        ->assertSee('php artisan lazy:template crud-single')
+        ->assertSee('Open Live Demo');
+
+    $this->get('/docs/templates/auth-split')
+        ->assertOk()
+        ->assertSee('Auth (Split Screen)')
+        ->assertSee('php artisan lazy:template auth-split')
+        ->assertSee('Open Live Demo')
+        ->assertSee('2FA Challenge');
+
+    $this->get('/docs/templates/unknown-template')
+        ->assertNotFound();
+});
