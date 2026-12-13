@@ -74,7 +74,7 @@ $collapsibleCode = <<<'BLADE'
     <x-lazy::repeater.item title="Link" :index="0">
         <div class="grid gap-3 sm:grid-cols-2">
             <x-lazy::input label="Platform" name="links[0][label]" value="GitHub" size="sm" />
-            <x-lazy::input label="URL" name="links[0][url]" value="https://github.com/velixsid/lazyui-laravel-package" size="sm" />
+            <x-lazy::input label="URL" name="links[0][url]" value="https://github.com/velixsid/lazyui-laravel" size="sm" />
         </div>
     </x-lazy::repeater.item>
 
@@ -212,7 +212,7 @@ BLADE;
                 <x-lazy::repeater.item title="Link" :index="0">
                     <div class="grid gap-3 sm:grid-cols-2">
                         <x-lazy::input label="Platform" name="links[0][label]" value="GitHub" size="sm" />
-                        <x-lazy::input label="URL" name="links[0][url]" value="https://github.com/velixsid/lazyui-laravel-package" size="sm" />
+                        <x-lazy::input label="URL" name="links[0][url]" value="https://github.com/velixsid/lazyui-laravel" size="sm" />
                     </div>
                 </x-lazy::repeater.item>
 
