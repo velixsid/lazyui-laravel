@@ -264,6 +264,29 @@ it('generates an auth-full template with pure blade views and idempotent view ro
         ->toContain("Route::view('two-factor-challenge', 'sample-auth-full.two-factor-challenge')->name('two-factor.login')");
 });
 
+it('publishes all standard laravel error views into resources/views/errors', function () {
+    $this->cleanupPaths = [
+        resource_path('views/errors'),
+    ];
+
+    $this->artisan('lazy:template', [
+        'template' => 'errors',
+        '--force' => true,
+        '--skip-components' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(resource_path('views/errors/layout.blade.php')))->toBeTrue();
+
+    foreach (['401', '402', '403', '404', '419', '429', '500', '503'] as $code) {
+        $path = resource_path("views/errors/{$code}.blade.php");
+        expect(File::exists($path))->toBeTrue();
+        expect(File::get($path))->toContain("@extends('errors.layout')");
+    }
+
+    expect(File::get(base_path('routes/web.php')))->toBe($this->originalWebRoutes);
+});
+
 it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',

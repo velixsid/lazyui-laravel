@@ -96,6 +96,9 @@
                     <x-lazy::layout.nav.item href="{{ route('docs.template', 'auth-full') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'auth-full'" :navigate="true">
                         Auth (Full)
                     </x-lazy::layout.nav.item>
+                    <x-lazy::layout.nav.item href="{{ route('docs.template', 'errors') }}" :active="request()->routeIs('docs.template') && request()->route('slug') === 'errors'" :navigate="true">
+                        Error Pages
+                    </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
             </x-lazy::layout.nav.group>
 

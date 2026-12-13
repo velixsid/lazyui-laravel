@@ -332,8 +332,26 @@ it('renders template documentation pages with install commands and demo buttons'
         ->assertSee('Open Live Demo')
         ->assertSee('2FA Challenge');
 
+    $this->get('/docs/templates/errors')
+        ->assertOk()
+        ->assertSee('HTTP Error Pages')
+        ->assertSee('php artisan lazy:template errors')
+        ->assertSee('Open Live Demo')
+        ->assertSee('404 Not Found');
+
     $this->get('/docs/templates/unknown-template')
         ->assertNotFound();
+});
+
+it('renders all http error template demo views', function () {
+    $this->get('/templates/errors')
+        ->assertRedirect('/templates/errors/404');
+
+    foreach (['401', '402', '403', '404', '419', '429', '500', '503'] as $code) {
+        $this->get("/templates/errors/{$code}")
+            ->assertOk()
+            ->assertSee($code);
+    }
 });
 
 it('renders all auth-full template demo views', function () {

@@ -85,6 +85,20 @@
                     </x-slot:icon>
                     Auth (Full)
                 </x-lazy::layout.nav.item>
+
+                <x-lazy::layout.nav.item
+                    href="{{ route('templates.errors.show', '404') }}"
+                    :active="request()->routeIs('templates.errors.*')"
+                >
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 8v4" />
+                            <path d="M12 16h.01" />
+                        </svg>
+                    </x-slot:icon>
+                    Error Pages
+                </x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
 
             <x-lazy::layout.nav.group label="Documentation" variant="label" collapsible open>

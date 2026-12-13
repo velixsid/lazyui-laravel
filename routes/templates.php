@@ -38,4 +38,13 @@ Route::prefix('templates')->name('templates.')->group(function () {
         Route::view('confirm-password', 'templates.auth-full.confirm-password')->name('password.confirm');
         Route::view('two-factor-challenge', 'templates.auth-full.two-factor-challenge')->name('two-factor.login');
     });
+
+    Route::prefix('errors')->name('errors.')->group(function () {
+        Route::redirect('/', '/templates/errors/404');
+        Route::get('{code}', function (string $code) {
+            abort_unless(in_array($code, ['401', '402', '403', '404', '419', '429', '500', '503'], true), 404);
+
+            return view("templates.errors.{$code}");
+        })->where('code', '401|402|403|404|419|429|500|503')->name('show');
+    });
 });

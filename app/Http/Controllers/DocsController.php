@@ -268,6 +268,48 @@ class DocsController extends Controller
                 ],
                 'tips' => 'Ideal when you want a focused, distraction-free login experience with pill-shaped primary actions and subtle ambient depth.',
             ],
+            'errors' => [
+                'title' => 'HTTP Error Pages',
+                'badge' => 'Laravel Errors',
+                'description' => 'Complete set of monochrome HTTP error pages (401, 402, 403, 404, 419, 429, 500, 503) installed directly into Laravel\'s standard resources/views/errors/ folder.',
+                'demo_url' => route('templates.errors.show', '404'),
+                'demo_label' => 'Open Live Demo',
+                'demo_links' => [
+                    ['label' => '401 Unauthorized', 'url' => route('templates.errors.show', '401')],
+                    ['label' => '402 Payment', 'url' => route('templates.errors.show', '402')],
+                    ['label' => '403 Forbidden', 'url' => route('templates.errors.show', '403')],
+                    ['label' => '404 Not Found', 'url' => route('templates.errors.show', '404')],
+                    ['label' => '419 Expired', 'url' => route('templates.errors.show', '419')],
+                    ['label' => '429 Rate Limit', 'url' => route('templates.errors.show', '429')],
+                    ['label' => '500 Server Error', 'url' => route('templates.errors.show', '500')],
+                    ['label' => '503 Maintenance', 'url' => route('templates.errors.show', '503')],
+                ],
+                'quick_command' => 'php artisan lazy:template errors',
+                'flags_command' => 'php artisan lazy:template errors --force --no-interaction',
+                'standalone_command' => 'php artisan lazy:template errors',
+                'custom_layout_command' => 'php artisan lazy:template errors',
+                'preview_url' => '/templates/errors/404',
+                'requires' => ['button'],
+                'steps' => [
+                    [
+                        'title' => '1. Run the command',
+                        'body' => 'No resource, model, or panel needed. LazyUI asks once if you want to replace any existing files in resources/views/errors/.',
+                    ],
+                    [
+                        'title' => '2. Automatic Laravel resolution',
+                        'body' => 'Laravel automatically renders resources/views/errors/{status}.blade.php whenever an abort(404), 403, 419 CSRF, or 503 maintenance error occurs.',
+                    ],
+                    [
+                        'title' => '3. Customize freely',
+                        'body' => 'Edit resources/views/errors/layout.blade.php to tweak branding or buttons, while 403 and 503 automatically preserve custom $exception->getMessage() text.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'Error Layout', 'path' => 'resources/views/errors/layout.blade.php', 'note' => 'Standalone monochrome error shell with dot-grid backdrop, theme toggle, and action buttons.'],
+                    ['name' => '8 HTTP Error Views', 'path' => 'resources/views/errors/{401..503}.blade.php', 'note' => '401, 402, 403, 404, 419 (Refresh), 429, 500 (Try again), and 503 (Maintenance).'],
+                ],
+                'tips' => 'No routes or controllers are added — Laravel discovers views in resources/views/errors/ automatically, including during php artisan down.',
+            ],
         ];
     }
 
