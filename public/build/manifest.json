@@ -1,0 +1,95 @@
+{
+  "_preload-helper-Cwmi1B0x.js": {
+    "file": "assets/preload-helper-Cwmi1B0x.js",
+    "name": "preload-helper"
+  },
+  "_rolldown-runtime-COiEfhsA.js": {
+    "file": "assets/rolldown-runtime-COiEfhsA.js",
+    "name": "rolldown-runtime"
+  },
+  "_vendor-apexcharts-DgxQ1Iwc.js": {
+    "file": "assets/vendor-apexcharts-DgxQ1Iwc.js",
+    "name": "vendor-apexcharts"
+  },
+  "_vendor-datatables-D-GElK7q.js": {
+    "file": "assets/vendor-datatables-D-GElK7q.js",
+    "name": "vendor-datatables"
+  },
+  "_vendor-docx-CzC3X4Wr.js": {
+    "file": "assets/vendor-docx-CzC3X4Wr.js",
+    "name": "vendor-docx",
+    "imports": [
+      "_rolldown-runtime-COiEfhsA.js"
+    ]
+  },
+  "_vendor-filepond-X0bo8Xni.js": {
+    "file": "assets/vendor-filepond-X0bo8Xni.js",
+    "name": "vendor-filepond",
+    "imports": [
+      "_rolldown-runtime-COiEfhsA.js"
+    ]
+  },
+  "_vendor-motion-3aWAwWFI.js": {
+    "file": "assets/vendor-motion-3aWAwWFI.js",
+    "name": "vendor-motion"
+  },
+  "_vendor-shiki-core-BJjPY4dU.js": {
+    "file": "assets/vendor-shiki-core-BJjPY4dU.js",
+    "name": "vendor-shiki-core",
+    "imports": [
+      "_rolldown-runtime-COiEfhsA.js"
+    ]
+  },
+  "_vendor-tiptap-DnxpUKZb.js": {
+    "file": "assets/vendor-tiptap-DnxpUKZb.js",
+    "name": "vendor-tiptap"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-KpTeGby-.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/lazy/app.css": {
+    "file": "assets/lazy-DDx6Y_gQ.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/lazy/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Dclp7iHk.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_preload-helper-Cwmi1B0x.js"
+    ],
+    "dynamicImports": [
+      "_vendor-shiki-core-BJjPY4dU.js"
+    ]
+  },
+  "resources/js/lazy/app.js": {
+    "file": "assets/lazy-Bk6QJ_Ij.js",
+    "name": "app",
+    "src": "resources/js/lazy/app.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-COiEfhsA.js",
+      "_preload-helper-Cwmi1B0x.js",
+      "_vendor-motion-3aWAwWFI.js",
+      "_vendor-apexcharts-DgxQ1Iwc.js",
+      "_vendor-datatables-D-GElK7q.js",
+      "_vendor-filepond-X0bo8Xni.js",
+      "_vendor-tiptap-DnxpUKZb.js"
+    ],
+    "dynamicImports": [
+      "_vendor-docx-CzC3X4Wr.js"
+    ]
+  }
+}

@@ -162,7 +162,7 @@
                     <h1 class="text-5xl font-semibold tracking-[-0.04em] text-primary sm:text-6xl lg:text-[4.25rem] lg:leading-[0.98]">
                         LAZYUI.
                     </h1>
-                    <p class="mt-3 text-2xl font-medium tracking-[-0.025em] text-secondary sm:text-3xl lg:text-[2.15rem] lg:leading-[1.15]">
+                    <p class="mt-3 text-2xl font-medium tracking-tight text-secondary sm:text-3xl lg:text-[2.15rem] lg:leading-[1.15]">
                         Blade components you actually own.
                     </p>
 
