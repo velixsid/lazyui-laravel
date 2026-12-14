@@ -90,6 +90,47 @@
 
     <title>LazyUI — Blade, Tailwind CSS v4 &amp; Vanilla JS UI Kit for Laravel</title>
     <meta name="description" content="{{ $totalComponents }} accessible Blade components, {{ count($presets) }} layout presets, and 5 starter templates published directly into your Laravel app.">
+    <meta name="keywords" content="LazyUI, Laravel Blade components, Tailwind CSS v4 UI kit, Livewire components, Laravel presets, velixs/lazyui, Vanilla JS UI">
+    <meta name="author" content="Velixs">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
+    {{-- Open Graph --}}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LazyUI">
+    <meta property="og:title" content="LazyUI — Blade, Tailwind CSS v4 &amp; Vanilla JS UI Kit for Laravel">
+    <meta property="og:description" content="{{ $totalComponents }} accessible Blade components, {{ count($presets) }} layout presets, and 5 starter templates published directly into your Laravel app.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/og-lazyui.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="LazyUI — Blade UI components you actually own">
+
+    {{-- Twitter / X Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LazyUI — Blade, Tailwind CSS v4 &amp; Vanilla JS UI Kit for Laravel">
+    <meta name="twitter:description" content="{{ $totalComponents }} accessible Blade components, {{ count($presets) }} layout presets, and 5 starter templates published directly into your Laravel app.">
+    <meta name="twitter:image" content="{{ asset('images/og-lazyui.png') }}">
+
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'SoftwareApplication',
+        'name' => 'LazyUI',
+        'applicationCategory' => 'DeveloperApplication',
+        'operatingSystem' => 'Cross-platform',
+        'description' => "{$totalComponents} accessible Blade components, ".count($presets).' layout presets, and 5 starter templates for Laravel & Tailwind CSS v4.',
+        'url' => url('/'),
+        'author' => [
+            '@type' => 'Organization',
+            'name' => 'Velixs',
+            'url' => 'https://velixs.com',
+        ],
+        'license' => 'https://opensource.org/licenses/MIT',
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
     <script src="{{ asset('lazy/theme.js') }}?v={{ @filemtime(public_path('lazy/theme.js')) }}" data-navigate-once></script>
 
