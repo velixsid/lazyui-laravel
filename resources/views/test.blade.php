@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
+
+    <title>Floating / Top-Layer Clipping Playground — LazyUI</title>
+
+    <script src="{{ asset('lazy/theme.js') }}" data-navigate-once></script>
+    @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
+</head>
+<body class="min-h-dvh bg-canvas font-sans text-primary antialiased">
+    @php
+        $countries = [
+            ['value' => 'id', 'label' => 'Indonesia', 'description' => 'Jakarta (UTC+7)'],
+            ['value' => 'sg', 'label' => 'Singapore', 'description' => 'Singapore (UTC+8)'],
+            ['value' => 'my', 'label' => 'Malaysia', 'description' => 'Kuala Lumpur (UTC+8)'],
+            ['value' => 'jp', 'label' => 'Japan', 'description' => 'Tokyo (UTC+9)'],
+            ['value' => 'kr', 'label' => 'South Korea', 'description' => 'Seoul (UTC+9)'],
+            ['value' => 'us', 'label' => 'United States', 'description' => 'San Francisco (UTC-8)'],
+            ['value' => 'gb', 'label' => 'United Kingdom', 'description' => 'London (UTC+0)'],
+            ['value' => 'de', 'label' => 'Germany', 'description' => 'Berlin (UTC+1)'],
+        ];
+
+        $skills = [
+            ['value' => 'laravel', 'label' => 'Laravel'],
+            ['value' => 'livewire', 'label' => 'Livewire'],
+            ['value' => 'tailwind', 'label' => 'Tailwind CSS'],
+            ['value' => 'alpine', 'label' => 'Alpine.js'],
+            ['value' => 'php', 'label' => 'PHP 8.4'],
+            ['value' => 'postgres', 'label' => 'PostgreSQL'],
+            ['value' => 'redis', 'label' => 'Redis'],
+            ['value' => 'docker', 'label' => 'Docker'],
+        ];
+    @endphp
+
+    <div class="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
+        {{-- Header --}}
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-subtle pb-6">
+            <div>
+                <p class="font-mono text-xs uppercase tracking-wider text-muted">LazyUI · Test Playground</p>
+                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-primary">Floating &amp; Top-Layer Clipping Test</h1>
+                <p class="mt-1 text-sm text-secondary">
+                    Uji komponen floating di dalam Dialog, Sheet, Popover, dan container <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">overflow-hidden + transform + contain: layout</code>.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazySettings?.setTheme('toggle')">
+                    Toggle Dark/Light
+                </x-lazy::button>
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazySettings?.setStyle('shadow')">Shadow</x-lazy::button>
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazySettings?.setStyle('border')">Border</x-lazy::button>
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazySettings?.setStyle('flat')">Flat</x-lazy::button>
+            </div>
+        </div>
+
+        {{-- Action Triggers --}}
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <x-lazy::card title="1. Compact Dialog" description="Select, Autocomplete, Pickers, Dropdown, Popover, Context Menu & Toast di dalam Dialog sempit.">
+                <x-lazy::button class="w-full" data-lazy-dialog-open="test-compact-dialog">
+                    Buka Compact Dialog
+                </x-lazy::button>
+            </x-lazy::card>
+
+            <x-lazy::card title="2. Bottom-Edge Dialog" description="Dialog pendek dengan select & date picker mepet bagian bawah (paling sering kena potong).">
+                <x-lazy::button class="w-full" data-lazy-dialog-open="test-edge-dialog">
+                    Buka Bottom-Edge Dialog
+                </x-lazy::button>
+            </x-lazy::card>
+
+            <x-lazy::card title="3. Sheet Drawer" description="Uji semua custom input, dropdown, dan toast di dalam slide-over Sheet.">
+                <x-lazy::button class="w-full" data-lazy-sheet-open="test-floating-sheet">
+                    Buka Sheet
+                </x-lazy::button>
+            </x-lazy::card>
+
+            <x-lazy::card title="4. Tiptap in Dialog" description="Uji toolbar dropdown (Heading, Highlight, Link, Table) Tiptap di dalam Dialog.">
+                <x-lazy::button class="w-full" data-lazy-dialog-open="test-tiptap-dialog">
+                    Buka Tiptap Dialog
+                </x-lazy::button>
+            </x-lazy::card>
+        </div>
+
+        {{-- Scenario 5: Cramped overflow-hidden + transform + contain: layout card --}}
+        <section class="space-y-3">
+            <div>
+                <h2 class="text-base font-medium text-primary">5. Container <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">overflow-hidden</code> + <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">transform</code> + <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">contain: layout</code></h2>
+                <p class="text-sm text-secondary">Kotak di bawah sengaja diberi tinggi sempit dan clipping ketat. Semua dropdown harus keluar bebas tanpa terpotong.</p>
+            </div>
+
+            <div
+                class="lazy-surface relative overflow-hidden rounded-2xl bg-card p-4"
+                style="transform: translateZ(0); contain: layout;"
+            >
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <x-lazy::select
+                        name="box_country"
+                        label="Select"
+                        :options="$countries"
+                        searchable
+                        placeholder="Pilih negara..."
+                    />
+
+                    <x-lazy::autocomplete
+                        name="box_skill"
+                        label="Autocomplete"
+                        :options="$skills"
+                        open-on-focus
+                        placeholder="Cari skill..."
+                    />
+
+                    <x-lazy::date-picker
+                        name="box_date"
+                        label="Date Picker"
+                        placeholder="Pilih tanggal..."
+                    />
+
+                    <x-lazy::time-picker
+                        name="box_time"
+                        label="Time Picker"
+                        placeholder="Pilih jam..."
+                    />
+
+                    <x-lazy::color-picker
+                        name="box_color"
+                        label="Color Picker"
+                        value="#6366f1"
+                    />
+                </div>
+            </div>
+        </section>
+
+        {{-- Scenario 6: Nested Popover + Dropdown Submenu + Context Menu --}}
+        <section class="space-y-3">
+            <div>
+                <h2 class="text-base font-medium text-primary">6. Nested Overlay (Select di dalam Popover, Submenu, &amp; Context Menu)</h2>
+                <p class="text-sm text-secondary">Tes menekan <kbd class="rounded border border-subtle bg-elevated px-1.5 py-0.5 font-mono text-xs">Esc</kbd>: harus menutup overlay paling atas terlebih dulu.</p>
+            </div>
+
+            <div class="lazy-surface flex flex-wrap items-center gap-3 overflow-hidden rounded-2xl bg-card p-5" style="contain: layout;">
+                <x-lazy::popover title="Filter di dalam Popover" description="Select & Date Picker di sini tidak boleh terpotong." arrow close-button>
+                    <x-slot:trigger>
+                        <x-lazy::button variant="secondary">Buka Popover (berisi Select)</x-lazy::button>
+                    </x-slot:trigger>
+
+                    <div class="space-y-3">
+                        <x-lazy::select name="pop_country" label="Negara" :options="$countries" searchable />
+                        <x-lazy::date-picker name="pop_date" label="Tanggal" />
+                    </div>
+                </x-lazy::popover>
+
+                <x-lazy::dropdown>
+                    <x-slot:trigger>
+                        <x-lazy::button variant="secondary">Dropdown + Submenu</x-lazy::button>
+                    </x-slot:trigger>
+
+                    <x-lazy::dropdown.item>Profile</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.item>Billing</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.submenu label="Export As">
+                        <x-lazy::dropdown.item>PDF Document</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item>Excel (.xlsx)</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item>CSV Plain</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                    <x-lazy::dropdown.separator />
+                    <x-lazy::dropdown.item variant="danger">Delete</x-lazy::dropdown.item>
+                </x-lazy::dropdown>
+
+                <x-lazy::context-menu>
+                    <div class="flex h-10 cursor-context-menu items-center rounded-xl border border-dashed border-strong px-4 text-xs text-secondary">
+                        Klik kanan area ini (Context Menu)
+                    </div>
+
+                    <x-slot:menu>
+                        <x-lazy::context-menu.item>Copy Link</x-lazy::context-menu.item>
+                        <x-lazy::context-menu.submenu label="Move To">
+                            <x-lazy::context-menu.item>Archive</x-lazy::context-menu.item>
+                            <x-lazy::context-menu.item>Trash</x-lazy::context-menu.item>
+                        </x-lazy::context-menu.submenu>
+                        <x-lazy::context-menu.item variant="danger">Remove</x-lazy::context-menu.item>
+                    </x-slot:menu>
+                </x-lazy::context-menu>
+            </div>
+        </section>
+    </div>
+
+    {{-- DIALOG 1: Compact All-in-One Dialog --}}
+    <x-lazy::dialog
+        id="test-compact-dialog"
+        size="sm"
+        title="All Floating Components in Dialog"
+        description="Buka dropdown di bawah lalu periksa apakah keluar bebas dari batas dialog, dan tes tekan Esc 1x (harus tutup dropdown dulu, bukan dialog)."
+    >
+        <div class="space-y-4">
+            <x-lazy::select
+                name="dlg_country"
+                label="Select (Searchable)"
+                :options="$countries"
+                searchable
+                clearable
+                placeholder="Pilih negara..."
+            />
+
+            <x-lazy::autocomplete
+                name="dlg_skills"
+                label="Autocomplete (Multiple Tags)"
+                :options="$skills"
+                multiple
+                open-on-focus
+                placeholder="Ketik atau pilih skill..."
+            />
+
+            <div class="grid grid-cols-2 gap-3">
+                <x-lazy::date-picker name="dlg_date" label="Date Picker" />
+                <x-lazy::time-picker name="dlg_time" label="Time Picker" />
+            </div>
+
+            <x-lazy::color-picker name="dlg_color" label="Color Picker" value="#10b981" alpha />
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <x-lazy::dropdown>
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">Dropdown</x-lazy::button>
+                    </x-slot:trigger>
+                    <x-lazy::dropdown.item>Duplicate</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.submenu label="Share">
+                        <x-lazy::dropdown.item>Copy URL</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item>Email Team</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                    <x-lazy::dropdown.item variant="danger">Delete</x-lazy::dropdown.item>
+                </x-lazy::dropdown>
+
+                <x-lazy::popover title="Popover di Dialog" arrow close-button>
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">Popover</x-lazy::button>
+                    </x-slot:trigger>
+                    <x-lazy::select name="dlg_pop_country" label="Select in Popover" :options="$countries" />
+                </x-lazy::popover>
+
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazyToast?.success('Toast di atas Dialog!', { description: 'Harus tampil jelas di depan backdrop modal.' })">
+                    Test Toast
+                </x-lazy::button>
+            </div>
+        </div>
+
+        <x-slot:footer>
+            <div class="flex justify-end gap-2">
+                <x-lazy::button variant="secondary" data-lazy-dialog-close>Tutup</x-lazy::button>
+            </div>
+        </x-slot:footer>
+    </x-lazy::dialog>
+
+    {{-- DIALOG 2: Short Bottom-Edge Dialog --}}
+    <x-lazy::dialog
+        id="test-edge-dialog"
+        size="xs"
+        title="Bottom-Edge Clip Test"
+        description="Dialog ekstra sempit. Panel select & autocomplete pasti melebihi tinggi dialog."
+    >
+        <div class="space-y-3">
+            <x-lazy::select
+                name="edge_country"
+                label="Negara"
+                :options="$countries"
+                searchable
+                placeholder="Pilih negara..."
+            />
+
+            <x-lazy::autocomplete
+                name="edge_skill"
+                label="Skill"
+                :options="$skills"
+                open-on-focus
+                placeholder="Cari skill..."
+            />
+        </div>
+    </x-lazy::dialog>
+
+    {{-- SHEET 3: Drawer with Floating Components --}}
+    <x-lazy::sheet
+        id="test-floating-sheet"
+        side="right"
+        size="sm"
+        title="Floating Components in Sheet"
+        description="Cek clipping di sisi kanan/kiri/bawah Sheet."
+    >
+        <div class="space-y-4">
+            <x-lazy::select name="sheet_country" label="Select" :options="$countries" searchable />
+            <x-lazy::autocomplete name="sheet_skill" label="Autocomplete" :options="$skills" open-on-focus />
+            <x-lazy::date-picker name="sheet_date" label="Date Picker" />
+            <x-lazy::time-picker name="sheet_time" label="Time Picker" />
+            <x-lazy::color-picker name="sheet_color" label="Color Picker" value="#f59e0b" />
+
+            <div class="flex items-center gap-2">
+                <x-lazy::dropdown position="bottom-end">
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">Dropdown</x-lazy::button>
+                    </x-slot:trigger>
+                    <x-lazy::dropdown.item>Action 1</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.submenu label="More">
+                        <x-lazy::dropdown.item>Sub Action A</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item>Sub Action B</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                </x-lazy::dropdown>
+
+                <x-lazy::button size="sm" variant="secondary" onclick="window.LazyToast?.info('Toast di atas Sheet!')">
+                    Test Toast
+                </x-lazy::button>
+            </div>
+        </div>
+    </x-lazy::sheet>
+
+    {{-- DIALOG 4: Tiptap inside Dialog --}}
+    <x-lazy::dialog
+        id="test-tiptap-dialog"
+        size="lg"
+        title="Tiptap Editor in Dialog"
+        description="Buka dropdown Heading, Highlight, Link, atau Table di toolbar editor."
+    >
+        <x-lazy::tiptap
+            name="dlg_content"
+            label="Konten"
+            placeholder="Ketik sesuatu lalu coba dropdown toolbar..."
+        />
+
+        <x-slot:footer>
+            <div class="flex justify-end">
+                <x-lazy::button variant="secondary" data-lazy-dialog-close>Tutup</x-lazy::button>
+            </div>
+        </x-slot:footer>
+    </x-lazy::dialog>
+
+    <x-lazy::toast />
+</body>
+</html>

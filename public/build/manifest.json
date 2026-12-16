@@ -54,7 +54,7 @@
     "isEntry": true
   },
   "resources/css/lazy/app.css": {
-    "file": "assets/lazy-DDx6Y_gQ.css",
+    "file": "assets/lazy-B8ro99i9.css",
     "name": "app",
     "names": [
       "app.css"
@@ -75,7 +75,7 @@
     ]
   },
   "resources/js/lazy/app.js": {
-    "file": "assets/lazy-Bk6QJ_Ij.js",
+    "file": "assets/lazy-C27Xjd5Q.js",
     "name": "app",
     "src": "resources/js/lazy/app.js",
     "isEntry": true,

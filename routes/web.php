@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::view('/test', 'test')->name('test');
 
 if (file_exists(base_path('routes/docs.php'))) {
     require base_path('routes/docs.php');
