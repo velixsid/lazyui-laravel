@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Templates\EmailPreviewController;
 use App\Models\User;
 use Illuminate\Support\Facades\File;
 
@@ -339,6 +340,13 @@ it('renders template documentation pages with install commands and demo buttons'
         ->assertSee('Open Live Demo')
         ->assertSee('404 Not Found');
 
+    $this->get('/docs/templates/emails')
+        ->assertOk()
+        ->assertSee('Email Templates')
+        ->assertSee('php artisan lazy:template emails')
+        ->assertSee('Open Email Previewer')
+        ->assertSee('Invoice Receipt');
+
     $this->get('/docs/templates/unknown-template')
         ->assertNotFound();
 });
@@ -396,4 +404,26 @@ it('renders all auth-full template demo views', function () {
         ->assertOk()
         ->assertSee('Two-factor authentication')
         ->assertSee('Use a recovery code');
+});
+
+it('renders all 19 email template previews and raw html endpoints', function () {
+    $this->get('/templates/emails')
+        ->assertRedirect('/templates/emails/auth/verify-email');
+
+    foreach (EmailPreviewController::catalog() as $category => $group) {
+        foreach ($group['items'] as $slug => $meta) {
+            $this->get("/templates/emails/{$category}/{$slug}")
+                ->assertOk()
+                ->assertSee($meta['label'])
+                ->assertSee("emails.{$category}.{$slug}");
+
+            $this->get("/templates/emails/{$category}/{$slug}/raw")
+                ->assertOk()
+                ->assertSee('<!DOCTYPE html>', false)
+                ->assertSee('role="presentation"', false);
+        }
+    }
+
+    $this->get('/templates/emails/auth/non-existent')->assertNotFound();
+    $this->get('/templates/emails/auth/non-existent/raw')->assertNotFound();
 });

@@ -287,6 +287,62 @@ it('publishes all standard laravel error views into resources/views/errors', fun
     expect(File::get(base_path('routes/web.php')))->toBe($this->originalWebRoutes);
 });
 
+it('publishes all 19 email views and layout into resources/views/emails or custom resource folder', function () {
+    $this->cleanupPaths = [
+        resource_path('views/emails'),
+        resource_path('views/sample-mail'),
+    ];
+
+    $this->artisan('lazy:template', [
+        'template' => 'emails',
+        '--force' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(resource_path('views/emails/layout.blade.php')))->toBeTrue();
+
+    $expectedViews = [
+        'auth/verify-email',
+        'auth/reset-password',
+        'auth/otp',
+        'auth/magic-link',
+        'auth/welcome',
+        'auth/password-changed',
+        'auth/login-alert',
+        'auth/email-changed',
+        'team/invitation',
+        'team/role-updated',
+        'team/member-removed',
+        'billing/invoice-receipt',
+        'billing/payment-failed',
+        'billing/subscription-status',
+        'billing/order-confirmation',
+        'broadcast/announcement',
+        'broadcast/changelog',
+        'broadcast/maintenance',
+        'broadcast/re-engagement',
+    ];
+
+    foreach ($expectedViews as $viewPath) {
+        $fullPath = resource_path("views/emails/{$viewPath}.blade.php");
+        expect(File::exists($fullPath))->toBeTrue();
+        expect(File::get($fullPath))->toContain("@extends('emails.layout')");
+    }
+
+    $this->artisan('lazy:template', [
+        'template' => 'emails',
+        '--resource' => 'sample-mail',
+        '--force' => true,
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::exists(resource_path('views/sample-mail/layout.blade.php')))->toBeTrue();
+    expect(File::get(resource_path('views/sample-mail/auth/otp.blade.php')))
+        ->toContain("@extends('sample-mail.layout')");
+
+    expect(File::get(base_path('routes/web.php')))->toBe($this->originalWebRoutes);
+});
+
 it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',

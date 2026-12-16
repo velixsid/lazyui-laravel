@@ -310,6 +310,53 @@ class DocsController extends Controller
                 ],
                 'tips' => 'No routes or controllers are added — Laravel discovers views in resources/views/errors/ automatically, including during php artisan down.',
             ],
+            'emails' => [
+                'title' => 'Email Templates',
+                'badge' => '19 Blade Views',
+                'description' => '19 plug-and-play monochrome Blade email templates + shared base layout covering Auth & Security (8), Team (3), Billing (4), and Broadcast (4) — email-client-safe HTML tables with inline CSS, dark mode, and ready-to-use placeholder variables.',
+                'demo_url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'verify-email']),
+                'demo_label' => 'Open Email Previewer',
+                'demo_links' => [
+                    ['label' => 'Verify Email', 'url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'verify-email'])],
+                    ['label' => 'Reset Password', 'url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'reset-password'])],
+                    ['label' => 'OTP / 2FA Code', 'url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'otp'])],
+                    ['label' => 'Magic Link', 'url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'magic-link'])],
+                    ['label' => 'Welcome', 'url' => route('templates.emails.show', ['category' => 'auth', 'slug' => 'welcome'])],
+                    ['label' => 'Team Invite', 'url' => route('templates.emails.show', ['category' => 'team', 'slug' => 'invitation'])],
+                    ['label' => 'Invoice Receipt', 'url' => route('templates.emails.show', ['category' => 'billing', 'slug' => 'invoice-receipt'])],
+                    ['label' => 'Payment Failed', 'url' => route('templates.emails.show', ['category' => 'billing', 'slug' => 'payment-failed'])],
+                    ['label' => 'Announcement', 'url' => route('templates.emails.show', ['category' => 'broadcast', 'slug' => 'announcement'])],
+                    ['label' => 'Changelog', 'url' => route('templates.emails.show', ['category' => 'broadcast', 'slug' => 'changelog'])],
+                ],
+                'quick_command' => 'php artisan lazy:template emails',
+                'flags_command' => 'php artisan lazy:template emails --resource=emails --force --no-interaction',
+                'standalone_command' => 'php artisan lazy:template emails',
+                'custom_layout_command' => 'php artisan lazy:template emails --resource=mail',
+                'preview_url' => '/templates/emails/auth/verify-email',
+                'requires' => [],
+                'steps' => [
+                    [
+                        'title' => '1. Publish the email views',
+                        'body' => 'Run php artisan lazy:template emails. All 19 templates + layout.blade.php are installed into resources/views/emails/ with zero frontend dependencies.',
+                    ],
+                    [
+                        'title' => '2. Pass variables from Mailable or Notification',
+                        'body' => 'Use view: \'emails.auth.otp\' (or any other template) and pass data via with: [...]. Every placeholder has a safe default so you never have to edit HTML.',
+                    ],
+                    [
+                        'title' => '3. Brand once in layout.blade.php',
+                        'body' => 'App name, URL, and support email auto-resolve from Laravel config, or pass $logoUrl, $companyAddress, and $unsubscribeUrl per message.',
+                    ],
+                ],
+                'includes' => [
+                    ['name' => 'Shared Email Layout', 'path' => 'resources/views/emails/layout.blade.php', 'note' => 'Email-client-safe 560px table layout, preheader, monogram/logo header, progressive dark mode, and footer.'],
+                    ['name' => 'Auth & Security (8)', 'path' => 'resources/views/emails/auth/*.blade.php', 'note' => 'verify-email, reset-password, otp, magic-link, welcome, password-changed, login-alert, email-changed.'],
+                    ['name' => 'Team & Workspace (3)', 'path' => 'resources/views/emails/team/*.blade.php', 'note' => 'invitation, role-updated, member-removed.'],
+                    ['name' => 'Billing & Transactional (4)', 'path' => 'resources/views/emails/billing/*.blade.php', 'note' => 'invoice-receipt, payment-failed, subscription-status, order-confirmation.'],
+                    ['name' => 'Broadcast & Product (4)', 'path' => 'resources/views/emails/broadcast/*.blade.php', 'note' => 'announcement, changelog, maintenance, re-engagement.'],
+                ],
+                'tips' => 'All templates use inline CSS and HTML tables so they render reliably across Gmail, Outlook, Apple Mail, and Yahoo — no Vite or Tailwind build step required.',
+            ],
         ];
     }
 

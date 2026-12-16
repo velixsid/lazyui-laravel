@@ -45,7 +45,7 @@
     "name": "vendor-tiptap"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Bv9q6znS.css",
+    "file": "assets/app-DSDJh3vj.css",
     "name": "app",
     "names": [
       "app.css"
@@ -54,7 +54,7 @@
     "isEntry": true
   },
   "resources/css/lazy/app.css": {
-    "file": "assets/lazy-D9l5lFzj.css",
+    "file": "assets/lazy-Nu_lQAHm.css",
     "name": "app",
     "names": [
       "app.css"

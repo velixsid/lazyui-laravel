@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Templates\CrudController;
 use App\Http\Controllers\Templates\CrudSingleController;
+use App\Http\Controllers\Templates\EmailPreviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('templates')->name('templates.')->group(function () {
@@ -46,5 +47,11 @@ Route::prefix('templates')->name('templates.')->group(function () {
 
             return view("templates.errors.{$code}");
         })->where('code', '401|402|403|404|419|429|500|503')->name('show');
+    });
+
+    Route::prefix('emails')->name('emails.')->group(function () {
+        Route::redirect('/', '/templates/emails/auth/verify-email');
+        Route::get('{category}/{slug}/raw', [EmailPreviewController::class, 'raw'])->name('raw');
+        Route::get('{category}/{slug}', [EmailPreviewController::class, 'show'])->name('show');
     });
 });
