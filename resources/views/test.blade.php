@@ -212,6 +212,56 @@
                 />
             </div>
         </section>
+
+        {{-- Scenario 8: Pinnable Sidebar Navigation --}}
+        <section class="space-y-3">
+            <div>
+                <h2 class="text-base font-medium text-primary">8. Pinnable Navigation (<code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">&lt;x-lazy::layout.nav pinnable&gt;</code>)</h2>
+                <p class="text-sm text-secondary">Hover item untuk pin/unpin (maks 3 pin di demo ini). State tersimpan di <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">localStorage</code>; Dashboard sengaja di-exclude (<code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">:pinnable="false"</code>).</p>
+            </div>
+
+            <div class="lazy-surface max-w-xs rounded-2xl bg-sidebar p-3">
+                <x-lazy::layout.nav id="test-pinnable-nav" label="Test Sidebar" pinnable :max-pins="3">
+                    <x-lazy::layout.nav.group label="Workspace">
+                        <x-lazy::layout.nav.item href="/test" :active="true" :pinnable="false">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" /></svg>
+                            </x-slot:icon>
+                            Dashboard (Fixed)
+                        </x-lazy::layout.nav.item>
+
+                        <x-lazy::layout.nav.item href="/docs" badge="12">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
+                            </x-slot:icon>
+                            Documentation
+                        </x-lazy::layout.nav.item>
+
+                        <x-lazy::layout.nav.item href="/templates/crud" pin-id="users-crud">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4" /><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0-3-3.85" /></svg>
+                            </x-slot:icon>
+                            Users CRUD
+                        </x-lazy::layout.nav.item>
+
+                        <x-lazy::layout.nav.item href="/templates/crud-single" badge="New">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M3 9h18M9 21V9" /></svg>
+                            </x-slot:icon>
+                            Single-Page CRUD
+                        </x-lazy::layout.nav.item>
+
+                        <x-lazy::layout.nav.group label="Auth Templates" collapsible open>
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                            </x-slot:icon>
+                            <x-lazy::layout.nav.item href="/templates/auth-split/login">Auth Split Login</x-lazy::layout.nav.item>
+                            <x-lazy::layout.nav.item href="/templates/auth-full/login">Auth Full Login</x-lazy::layout.nav.item>
+                        </x-lazy::layout.nav.group>
+                    </x-lazy::layout.nav.group>
+                </x-lazy::layout.nav>
+            </div>
+        </section>
     </div>
 
     {{-- DIALOG 1: Compact All-in-One Dialog --}}
