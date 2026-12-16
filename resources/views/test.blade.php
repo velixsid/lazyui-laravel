@@ -184,6 +184,34 @@
                 </x-lazy::context-menu>
             </div>
         </section>
+        {{-- Scenario 7: SSR / Remote Loading Indicator --}}
+        <section class="space-y-3">
+            <div>
+                <h2 class="text-base font-medium text-primary">7. Remote / SSR Loading Indicator (<code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">src="/test/api/options"</code>)</h2>
+                <p class="text-sm text-secondary">Simulasi latency server 700ms. Saat dibuka atau diketik, indikator loading langsung tampil di body panel sebelum data datang.</p>
+            </div>
+
+            <div class="lazy-surface grid gap-4 rounded-2xl bg-card p-5 sm:grid-cols-2">
+                <x-lazy::select
+                    name="ssr_country"
+                    label="Remote Select (SSR)"
+                    src="{{ route('test.api.options') }}"
+                    clearable
+                    placeholder="Klik untuk load data..."
+                    loading-text="Memuat daftar negara..."
+                />
+
+                <x-lazy::autocomplete
+                    name="ssr_autocomplete"
+                    label="Remote Autocomplete (SSR)"
+                    src="{{ route('test.api.options') }}"
+                    open-on-focus
+                    clearable
+                    placeholder="Fokus atau ketik negara..."
+                    loading-text="Mencari data..."
+                />
+            </div>
+        </section>
     </div>
 
     {{-- DIALOG 1: Compact All-in-One Dialog --}}
