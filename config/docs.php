@@ -76,6 +76,11 @@ return [
                 'description' => 'Text input with automatic suggestions, matching word highlight, free-text mode, strict mode, multi-tag with commas (,), large datasets, and async remote search.',
                 'component' => '<x-lazy::autocomplete>',
             ],
+            'avatar-upload' => [
+                'title' => 'Avatar Upload',
+                'description' => 'Zero-dependency profile photo and workspace icon picker with instant preview, drag & drop, initials fallback, circular progress ring, and support for Standard Forms, Livewire wire:model, and S3/R2 Presigned PUT uploads.',
+                'component' => '<x-lazy::avatar-upload>',
+            ],
             'checkbox' => [
                 'title' => 'Checkbox',
                 'description' => 'Adaptive checkbox component with support for descriptions, indeterminate state, card variant, and checkbox groups.',

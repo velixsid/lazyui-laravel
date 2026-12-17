@@ -583,4 +583,48 @@ class DocsController extends Controller
             ->with('docs_form_standard_status', 'Standard HTML form submitted & page reloaded at '.now()->format('H:i:s').' (HTTP '.$request->method().' via @method spoofing).')
             ->with('lazy-toast-success', 'Standard HTML form submitted & reloaded!');
     }
+
+    /**
+     * Simulated S3/R2 presign endpoint for interactive docs demos.
+     */
+    public function presignDemo(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'filename' => ['required', 'string', 'max:255'],
+            'content_type' => ['required', 'string', 'max:120'],
+            'size' => ['required', 'integer', 'min:1', 'max:5242880'],
+        ]);
+
+        $ext = strtolower(pathinfo($validated['filename'], PATHINFO_EXTENSION) ?: 'png');
+        $ext = preg_replace('/[^a-z0-9]/', '', $ext) ?: 'png';
+        $token = (string) Str::uuid();
+        $key = 'avatars/'.now()->format('Y/m')."/{$token}.{$ext}";
+
+        if (! app()->runningUnitTests()) {
+            usleep(250000);
+        }
+
+        return response()->json([
+            'url' => route('docs.demo.presign.put', ['token' => $token]),
+            'key' => $key,
+            'headers' => [
+                'X-CSRF-TOKEN' => $request->session()->token(),
+            ],
+        ]);
+    }
+
+    /**
+     * Simulated direct PUT receiver for interactive presigned upload demos.
+     */
+    public function presignPutDemo(string $token): JsonResponse
+    {
+        if (! app()->runningUnitTests()) {
+            usleep(850000);
+        }
+
+        return response()->json([
+            'uploaded' => true,
+            'token' => $token,
+        ]);
+    }
 }

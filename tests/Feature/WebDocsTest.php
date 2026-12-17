@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Templates\EmailPreviewController;
 use App\Models\User;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 
 it('renders the docs index page with all categories', function () {
@@ -35,7 +36,7 @@ it('renders all 31 component docs pages with installation, published files, exam
         }
     }
 
-    expect($checked)->toBe(43);
+    expect($checked)->toBe(44);
 });
 
 it('displays preset compatibility badges on layout component docs', function () {
@@ -426,4 +427,47 @@ it('renders all 19 email template previews and raw html endpoints', function () 
 
     $this->get('/templates/emails/auth/non-existent')->assertNotFound();
     $this->get('/templates/emails/auth/non-existent/raw')->assertNotFound();
+});
+
+it('renders avatar-upload component across standard, presign, livewire, and compact modes', function () {
+    $standardHtml = Blade::render(
+        '<x-lazy::avatar-upload name="avatar" src="https://example.com/a.jpg" name-fallback="Nadia Putri" />'
+    );
+
+    expect($standardHtml)
+        ->toContain('data-lazy-avatar-upload')
+        ->toContain('name="avatar"')
+        ->toContain('name="remove_avatar"')
+        ->toContain('NP')
+        ->toContain('https://example.com/a.jpg');
+
+    $presignHtml = Blade::render(
+        '<x-lazy::avatar-upload name="avatar_key" presign-url="/api/presign" shape="square" variant="compact" />'
+    );
+
+    expect($presignHtml)
+        ->toContain('data-presign-url="/api/presign"')
+        ->toContain('type="hidden"')
+        ->toContain('data-lazy-avatar-hidden')
+        ->toContain('name="avatar_key"')
+        ->not->toContain('name="remove_avatar_key"');
+
+    $livewireHtml = Blade::render(
+        '<x-lazy::avatar-upload wire:model="photo" name-fallback="Ilham" />'
+    );
+
+    expect($livewireHtml)
+        ->toContain('data-wire-model="photo"')
+        ->toContain('IL');
+
+    $presignResponse = $this->postJson('/docs/demo/presign', [
+        'filename' => 'profile.png',
+        'content_type' => 'image/png',
+        'size' => 24576,
+    ])->assertOk()
+        ->assertJsonStructure(['url', 'key', 'headers' => ['X-CSRF-TOKEN']]);
+
+    $this->putJson($presignResponse->json('url'))
+        ->assertOk()
+        ->assertJsonPath('uploaded', true);
 });
