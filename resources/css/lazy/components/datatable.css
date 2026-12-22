@@ -4,6 +4,21 @@
     overflow: hidden;
 }
 
+.lazy-datatable[data-flush] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.lazy-datatable[data-flush] table.dataTable thead th {
+    background-color: color-mix(in srgb, var(--bg-elevated) 45%, transparent);
+}
+
+.compact-crm-table .lazy-dt-header {
+    padding: 0 !important;
+}
+
 .lazy-datatable .dt-container {
     width: 100%;
     color: var(--color-primary);

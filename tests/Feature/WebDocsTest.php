@@ -471,3 +471,12 @@ it('renders avatar-upload component across standard, presign, livewire, and comp
         ->assertOk()
         ->assertJsonPath('uploaded', true);
 });
+
+it('renders the sidebar-compact preset demo with full-width topbar and slim sidebar', function () {
+    $this->get('/presets/sidebar-compact')
+        ->assertOk()
+        ->assertSee('id="lazy-compact-sidebar"', false)
+        ->assertSee('lazy-compact-header', false)
+        ->assertSee('Sidebar Compact')
+        ->assertSee('php artisan lazy:preset admin --preset=sidebar-compact');
+});

@@ -51,6 +51,7 @@ php artisan lazy:preset admin
 
 # Specify preset directly
 php artisan lazy:preset admin --preset=sidebar-inset
+php artisan lazy:preset admin --preset=sidebar-compact
 php artisan lazy:preset app --preset=topbar
 php artisan lazy:preset workspace --preset=dual-sidebar
 ```
@@ -60,7 +61,7 @@ php artisan lazy:preset workspace --preset=dual-sidebar
 | Argument / Option | Description |
 | :--- | :--- |
 | `path` | Target module slug/path (e.g. `admin`, `app`, `workspace`). Cannot be `components`, `lazy`, or `lazy-components`. |
-| `--preset=` | Preset template: `sidebar-inset`, `topbar`, or `dual-sidebar`. |
+| `--preset=` | Preset template: `sidebar-inset`, `sidebar-compact`, `topbar`, or `dual-sidebar`. |
 
 ### Generated Files
 
@@ -69,7 +70,7 @@ php artisan lazy:preset workspace --preset=dual-sidebar
 - `resources/js/lazy/presets/{preset}.js` (when present)
 - `routes/{path}.php` (optionally linked in `routes/web.php`)
 
-See individual preset guides: [sidebar-inset](presets/sidebar-inset.md), [topbar](presets/topbar.md), [dual-sidebar](presets/dual-sidebar.md).
+See individual preset guides: [sidebar-inset](presets/sidebar-inset.md), [sidebar-compact](presets/sidebar-compact.md), [topbar](presets/topbar.md), [dual-sidebar](presets/dual-sidebar.md).
 
 ---
 

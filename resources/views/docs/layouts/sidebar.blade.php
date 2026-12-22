@@ -69,6 +69,9 @@
                     <x-lazy::layout.nav.item href="{{ route('presets.sidebar-inset') }}" :active="request()->routeIs('presets.sidebar-inset')">
                         Sidebar Inset
                     </x-lazy::layout.nav.item>
+                    <x-lazy::layout.nav.item href="{{ route('presets.sidebar-compact') }}" :active="request()->routeIs('presets.sidebar-compact')">
+                        Sidebar Compact
+                    </x-lazy::layout.nav.item>
                     <x-lazy::layout.nav.item href="{{ route('presets.topbar') }}" :active="request()->routeIs('presets.topbar')">
                         Topbar
                     </x-lazy::layout.nav.item>

@@ -1,4 +1,4 @@
-<header data-lazy-topbar-header class="lazy-topbar-header sticky top-0 z-35 bg-sidebar/90 px-4 backdrop-blur-md sm:px-6 lg:px-10">
+<header data-lazy-topbar-header class="lazy-topbar-header lazy-shell-px sticky top-0 z-35 bg-sidebar/90 backdrop-blur-md">
     <x-lazy::layout.container :size="$containerSize ?? 'wide'" :centered="$containerCentered ?? true" class="flex h-14 items-center justify-between gap-3 lg:h-12 lg:gap-4">
         {{-- Left: Mobile Menu + Brand + Horizontal Nav --}}
         <div class="flex min-w-0 flex-1 items-center gap-2.5 lg:gap-6">

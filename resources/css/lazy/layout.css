@@ -25,6 +25,26 @@
 }
 
 /* Adaptive Surface & Control Style (controlled by html[theme-style="shadow|border|flat"]) */
+:root {
+    --shell-px: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+    :root {
+        --shell-px: 1rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --shell-px: 1.25rem;
+    }
+}
+
+.lazy-shell-px {
+    padding-inline: var(--shell-px);
+}
+
 .lazy-surface {
     border: var(--surface-border);
     box-shadow: var(--surface-shadow);
@@ -568,6 +588,104 @@ html[dual-module="settings"] #lazy-dual-shell [data-dual-module="settings"] {
     }
 
     html[dual-panel="collapsed"] #lazy-dual-shell [data-dual-panel-chevron] {
+        transform: rotate(180deg);
+    }
+}
+
+/* Sidebar Compact Preset (Full-height sidebar + aligned topbar + full-content canvas) */
+.lazy-compact-header {
+    border-bottom: var(--surface-border);
+    box-shadow: var(--header-shadow);
+}
+
+.lazy-compact-profile-wrap > [data-lazy-popover-trigger] {
+    display: flex;
+    width: 100%;
+}
+
+@media (min-width: 64rem) {
+    #lazy-compact-sidebar {
+        border-right: var(--surface-border);
+        box-shadow: var(--sidebar-shadow);
+    }
+
+    #lazy-compact-sidebar [data-compact-hide],
+    #lazy-compact-sidebar [data-lazy-compact-brand],
+    #lazy-compact-sidebar [data-lazy-nav-label],
+    #lazy-compact-sidebar [data-lazy-nav-badge],
+    #lazy-compact-sidebar [data-lazy-nav-chevron],
+    #lazy-compact-sidebar [data-lazy-nav-dot-trailing] {
+        transition: opacity 120ms ease;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar {
+        width: 3.75rem;
+        overflow-x: hidden;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-brand-row] {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-brand] {
+        display: none;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-search] {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-compact-hide],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-label],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-badge],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-chevron],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-dot-trailing],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-pin] {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-search] [data-compact-hide],
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-search] > kbd,
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-profile-btn] [data-compact-hide] {
+        display: none;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-compact-profile-btn] {
+        justify-content: center;
+        padding: 0.25rem;
+        background: transparent;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar .lazy-nav-pin-wrap > [data-lazy-nav-item] {
+        padding-right: 0.625rem;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar details[data-lazy-nav-group]::details-content,
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-subitems] {
+        display: none;
+        max-height: 0;
+        margin-top: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-section-label] {
+        height: 1px;
+        margin: 0.5rem 0.5rem;
+        padding: 0;
+        overflow: hidden;
+        background: var(--border-subtle);
+        pointer-events: none;
+    }
+
+    html[compact-sidebar-mode="minimal"] #lazy-compact-sidebar [data-lazy-nav-section-label] > * {
+        opacity: 0;
+    }
+
+    html[compact-sidebar-mode="minimal"] [data-lazy-compact-toggle-icon] {
         transform: rotate(180deg);
     }
 }

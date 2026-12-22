@@ -1,4 +1,4 @@
-<header class="lazy-header sticky top-0 z-35 flex h-13 shrink-0 items-center justify-between gap-3 bg-sidebar px-4 sm:px-6 lg:h-12 lg:px-10">
+<header class="lazy-header lazy-shell-px sticky top-0 z-35 flex h-13 shrink-0 items-center justify-between gap-3 bg-sidebar lg:h-12">
     <div class="flex min-w-0 items-center gap-2.5">
         <button
             id="lazy-sidebar-open"

@@ -13,3 +13,7 @@ Route::get('/presets/topbar', function () {
 Route::get('/presets/dual-sidebar', function () {
     return view('presets.dual-sidebar.index');
 })->name('presets.dual-sidebar');
+
+Route::get('/presets/sidebar-compact', function () {
+    return view('presets.sidebar-compact.index');
+})->name('presets.sidebar-compact');

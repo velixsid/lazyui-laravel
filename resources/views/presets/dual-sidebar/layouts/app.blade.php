@@ -51,7 +51,7 @@
 
                 {{-- Main Content Panel --}}
                 <main class="lazy-main min-h-0 min-w-0 flex-1 overflow-y-auto bg-canvas">
-                    <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+                    <div class="lazy-shell-px w-full py-5 lg:py-8">
                         @yield('content')
                         {{ $slot ?? '' }}
                     </div>

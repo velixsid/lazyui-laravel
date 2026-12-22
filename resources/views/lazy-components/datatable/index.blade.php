@@ -11,6 +11,7 @@
     'border' => 'horizontal',
     'striped' => false,
     'hoverable' => true,
+    'flush' => false,
     'config' => [],
 ])
 
@@ -40,13 +41,21 @@
     data-border="{{ $border }}"
     @if ($striped) data-striped @endif
     @if ($hoverable) data-hoverable @endif
-    {{ $attributes->class(['lazy-datatable lazy-surface relative w-full rounded-2xl bg-card']) }}
+    @if ($flush) data-flush @endif
+    {{ $attributes->class([
+        'lazy-datatable relative w-full',
+        'rounded-none bg-transparent' => $flush,
+        'lazy-surface rounded-2xl bg-card' => ! $flush,
+    ]) }}
 >
     @if ($hasBulk)
         <div
             data-dt-bulk-bar
             hidden
-            class="overflow-hidden rounded-t-2xl border-b border-subtle/50 bg-elevated/45"
+            @class([
+                'overflow-hidden border-b border-subtle/50 bg-elevated/45',
+                'rounded-t-2xl' => ! $flush,
+            ])
         >
             <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs">
                 <div class="flex items-center gap-2">

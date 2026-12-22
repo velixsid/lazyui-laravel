@@ -21,7 +21,7 @@
     'w-full',
     $maxWidth,
     'mx-auto' => $centered,
-    'px-4 sm:px-6 lg:px-8' => $padded,
+    'lazy-shell-px' => $padded,
 ]) }}>
     {{ $slot }}
 </div>

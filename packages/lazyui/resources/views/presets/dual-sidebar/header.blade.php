@@ -1,4 +1,4 @@
-<header class="lazy-dual-header sticky top-0 z-35 flex h-13 shrink-0 items-center bg-sidebar px-4 sm:px-6 lg:h-12 lg:px-0">
+<header class="lazy-dual-header sticky top-0 z-35 flex h-13 shrink-0 items-center bg-sidebar lg:h-12">
     {{-- Desktop Module Pill (aligned over Secondary Sidebar) --}}
     <div class="hidden w-58 shrink-0 items-center px-3 lg:flex">
         <div class="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-elevated/70 px-2.5 py-1.5">
@@ -9,7 +9,7 @@
         </div>
     </div>
 
-    <x-lazy::layout.container :size="$containerSize ?? 'wide'" :centered="$containerCentered ?? true" class="flex min-w-0 flex-1 items-center justify-between gap-3 lg:px-10">
+    <x-lazy::layout.container :size="$containerSize ?? 'wide'" :centered="$containerCentered ?? true" padded class="flex min-w-0 flex-1 items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2.5">
             <button
                 id="lazy-dual-open"

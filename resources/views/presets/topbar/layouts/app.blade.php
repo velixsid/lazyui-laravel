@@ -17,7 +17,7 @@
     <div class="flex min-h-dvh flex-col">
         @include('presets.topbar.layouts.navbar')
 
-        <main class="w-full flex-1 px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+        <main class="lazy-shell-px w-full flex-1 py-5 lg:py-8">
             @yield('content')
             {{ $slot ?? '' }}
         </main>

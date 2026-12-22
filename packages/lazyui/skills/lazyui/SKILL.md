@@ -21,9 +21,10 @@ LazyUI is a Blade + Tailwind CSS v4 + Vanilla JS component and layout preset kit
   php artisan lazy:component form
   php artisan lazy:component all
   ```
-- Publish a layout preset (`sidebar-inset`, `topbar`, `dual-sidebar`):
+- Publish a layout preset (`sidebar-inset`, `sidebar-compact`, `topbar`, `dual-sidebar`):
   ```bash
   php artisan lazy:preset admin --preset=sidebar-inset
+  php artisan lazy:preset admin --preset=sidebar-compact
   ```
 - Generate a feature template (`crud`, `crud-single`, `auth-split`, `auth-full`, `errors`, or `emails` — pass flags + `--no-interaction` when running from an AI agent):
   ```bash
@@ -99,6 +100,7 @@ Read the matching reference before customizing a layout preset or scaffolding a 
 
 ### Layout Presets
 - [Sidebar Inset](references/presets/sidebar-inset.md) — `sidebar-inset` (collapsible sidebar + minimal icon rail & flyout)
+- [Sidebar Compact](references/presets/sidebar-compact.md) — `sidebar-compact` (slim collapsible sidebar + full-width thin topbar + direct canvas)
 - [Topbar](references/presets/topbar.md) — `topbar` (horizontal navbar + nested submenus & Priority+ overflow)
 - [Dual Sidebar](references/presets/dual-sidebar.md) — `dual-sidebar` (icon rail module switcher + collapsible secondary panel)
 
