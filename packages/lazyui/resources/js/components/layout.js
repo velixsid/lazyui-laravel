@@ -219,24 +219,15 @@ function createPinnedClone(sourceItem, pinId) {
     return cloneWrap;
 }
 
-const pinnedSectionAnims = new WeakMap();
-const pinnedSectionTokens = new WeakMap();
+const pinnedSectionTimers = new WeakMap();
+const initializedPinnedNavs = new WeakSet();
 
-function nextPinToken(section) {
-    const token = (pinnedSectionTokens.get(section) || 0) + 1;
-    pinnedSectionTokens.set(section, token);
-    return token;
-}
-
-function stopPinnedAnim(section) {
-    const active = pinnedSectionAnims.get(section);
-    if (Array.isArray(active)) {
-        active.forEach((ctrl) => ctrl?.stop?.());
+function clearPinnedTimer(section) {
+    const timer = pinnedSectionTimers.get(section);
+    if (timer) {
+        clearTimeout(timer);
+        pinnedSectionTimers.delete(section);
     }
-    pinnedSectionAnims.delete(section);
-    section.style.height = '';
-    section.style.overflow = '';
-    section.style.opacity = '';
 }
 
 function pulsePinButton(btn, isPinning) {
@@ -250,6 +241,130 @@ function pulsePinButton(btn, isPinning) {
     );
 }
 
+function openPinnedSection(section, shouldAnimate = true, delayMs = 0) {
+    clearPinnedTimer(section);
+    const wasHidden = section.hidden;
+    section.hidden = false;
+
+    if (!shouldAnimate || prefersReducedMotion() || !wasHidden) {
+        section.setAttribute('data-open', 'true');
+        return;
+    }
+
+    section.removeAttribute('data-open');
+
+    const start = () => {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (!section.hidden) {
+                    section.setAttribute('data-open', 'true');
+                }
+            });
+        });
+    };
+
+    if (delayMs > 0) {
+        const timer = setTimeout(() => {
+            pinnedSectionTimers.delete(section);
+            start();
+        }, delayMs);
+        pinnedSectionTimers.set(section, timer);
+    } else {
+        start();
+    }
+}
+
+function animatePinnedItemsStagger(pinnedList, baseDelayMs = 340) {
+    if (!pinnedList || prefersReducedMotion()) return;
+    const items = Array.from(pinnedList.children);
+    items.forEach((item, index) => {
+        if (typeof item.animate !== 'function') return;
+        item.style.opacity = '0';
+        item.style.transform = 'translate3d(-10px, -4px, 0)';
+        const anim = item.animate(
+            [
+                { opacity: 0, transform: 'translate3d(-10px, -4px, 0)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+            ],
+            {
+                duration: 280,
+                delay: baseDelayMs + Math.min(index * 75, 375),
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'forwards',
+            },
+        );
+        anim.onfinish = anim.oncancel = () => {
+            item.style.opacity = '';
+            item.style.transform = '';
+        };
+    });
+}
+
+function animateItemExpand(el) {
+    if (!el || prefersReducedMotion() || typeof el.animate !== 'function') return;
+    const h = el.getBoundingClientRect().height;
+    if (h <= 0) return;
+
+    el.style.overflow = 'hidden';
+    const anim = el.animate(
+        [
+            { height: '0px', opacity: 0, transform: 'translateY(-4px)' },
+            { height: `${h}px`, opacity: 1, transform: 'translateY(0px)' },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+    anim.onfinish = anim.oncancel = () => {
+        el.style.overflow = '';
+    };
+}
+
+function animateItemCollapse(el, onDone) {
+    if (!el || prefersReducedMotion() || typeof el.animate !== 'function') {
+        onDone?.();
+        return;
+    }
+    const h = el.getBoundingClientRect().height;
+    if (h <= 0) {
+        onDone?.();
+        return;
+    }
+
+    el.style.overflow = 'hidden';
+    el.style.pointerEvents = 'none';
+    const anim = el.animate(
+        [
+            { height: `${h}px`, opacity: 1, transform: 'translateX(0px)' },
+            { height: '0px', opacity: 0, transform: 'translateX(-6px)' },
+        ],
+        { duration: 190, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    anim.onfinish = () => onDone?.();
+    anim.oncancel = () => onDone?.();
+}
+
+function closePinnedSection(section, onClosed, shouldAnimate = true) {
+    clearPinnedTimer(section);
+    if (section.hidden) {
+        onClosed?.();
+        return;
+    }
+
+    if (!shouldAnimate || prefersReducedMotion()) {
+        section.removeAttribute('data-open');
+        section.hidden = true;
+        onClosed?.();
+        return;
+    }
+
+    section.removeAttribute('data-open');
+    const timer = setTimeout(() => {
+        pinnedSectionTimers.delete(section);
+        section.hidden = true;
+        onClosed?.();
+    }, 300);
+    pinnedSectionTimers.set(section, timer);
+}
+
 function renderPinnedNav(nav, options = {}) {
     if (!(nav instanceof HTMLElement) || !nav.hasAttribute('data-lazy-nav-pinnable')) return;
 
@@ -260,6 +375,7 @@ function renderPinnedNav(nav, options = {}) {
     const animatePinId = typeof options === 'string' ? options : options?.animatePinId || null;
     const unpinId = typeof options === 'object' && options !== null ? options.unpinId || null : null;
     const isClear = typeof options === 'object' && options !== null && Boolean(options.clear);
+    const animateReveal = typeof options === 'object' && options !== null && Boolean(options.animateReveal);
 
     const storageKey = getPinStorageKey(nav);
     const maxPins = getMaxPins(nav);
@@ -267,7 +383,7 @@ function renderPinnedNav(nav, options = {}) {
     const sourceMap = getSourcePinMap(nav);
     const pinnedSet = new Set(savedPins);
 
-    // Sync pin button states on all source items immediately for crisp feedback
+    // Sync pin button states on all source items immediately
     sourceMap.forEach((sourceItem, pinId) => {
         const wrap = sourceItem.closest('[data-lazy-nav-pin-wrap]');
         const pinBtn = wrap?.querySelector('[data-lazy-nav-pin]');
@@ -276,86 +392,54 @@ function renderPinnedNav(nav, options = {}) {
     });
 
     const reduce = prefersReducedMotion();
-    const canAnimateExit = !reduce && !pinnedSection.hidden && (Boolean(unpinId) || isClear);
 
-    // Smoothly collapse the entire section when clearing pins
-    if (isClear && canAnimateExit && pinnedList.children.length > 0) {
-        stopPinnedAnim(pinnedSection);
-        const token = nextPinToken(pinnedSection);
-        const startHeight = pinnedSection.getBoundingClientRect().height;
-        pinnedSection.style.overflow = 'hidden';
-
-        const ctrl = animate(
+    // Smooth CSS grid collapse when clearing all pins
+    if (isClear && !pinnedSection.hidden && pinnedList.children.length > 0) {
+        closePinnedSection(
             pinnedSection,
-            { height: [`${startHeight}px`, '0px'], opacity: [1, 0] },
-            { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+            () => {
+                pinnedList.innerHTML = '';
+                if (navStates.get(nav)?.visible) {
+                    requestAnimationFrame(() => resyncNav(nav));
+                }
+            },
+            !reduce,
         );
-        pinnedSectionAnims.set(pinnedSection, [ctrl]);
-
-        ctrl.then(() => {
-            if (pinnedSectionTokens.get(pinnedSection) !== token) return;
-            pinnedList.innerHTML = '';
-            pinnedSection.hidden = true;
-            stopPinnedAnim(pinnedSection);
-            if (navStates.get(nav)?.visible) {
-                requestAnimationFrame(() => resyncNav(nav));
-            }
-        });
         return;
     }
 
-    // Smoothly collapse the removed item before finalizing DOM state
-    if (unpinId && canAnimateExit) {
+    // Smooth fade/slide exit when unpinning a single item
+    if (unpinId && !reduce && !pinnedSection.hidden) {
         const exitingClone = Array.from(pinnedList.children).find(
             (el) => el.querySelector(`[data-lazy-nav-pin="${CSS.escape(unpinId)}"]`) !== null,
         );
 
         if (exitingClone instanceof HTMLElement) {
-            stopPinnedAnim(pinnedSection);
-            const token = nextPinToken(pinnedSection);
             const willBeEmpty = savedPins.filter((id) => sourceMap.has(id)).length === 0;
-            const itemHeight = exitingClone.getBoundingClientRect().height;
-            const anims = [];
-
-            exitingClone.style.overflow = 'hidden';
             exitingClone.style.pointerEvents = 'none';
 
-            anims.push(
-                animate(
-                    exitingClone,
-                    { opacity: [1, 0], x: [0, -8], scale: [1, 0.96], height: [`${itemHeight}px`, '0px'] },
-                    { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-                ),
-            );
-
             if (willBeEmpty) {
-                const startSectionHeight = pinnedSection.getBoundingClientRect().height;
-                pinnedSection.style.overflow = 'hidden';
-                anims.push(
-                    animate(
-                        pinnedSection,
-                        { height: [`${startSectionHeight}px`, '0px'], opacity: [1, 0] },
-                        { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-                    ),
+                closePinnedSection(
+                    pinnedSection,
+                    () => {
+                        pinnedList.innerHTML = '';
+                        if (navStates.get(nav)?.visible) {
+                            requestAnimationFrame(() => resyncNav(nav));
+                        }
+                    },
+                    true,
                 );
+                return;
             }
 
-            pinnedSectionAnims.set(pinnedSection, anims);
-
-            Promise.all(anims).then(() => {
-                if (pinnedSectionTokens.get(pinnedSection) !== token) return;
-                stopPinnedAnim(pinnedSection);
+            animateItemCollapse(exitingClone, () => {
                 renderPinnedNav(nav);
             });
             return;
         }
     }
 
-    // Capture previous section height for smooth expand when adding a pin
     const wasHidden = pinnedSection.hidden;
-    const prevHeight = wasHidden ? 0 : pinnedSection.getBoundingClientRect().height;
-    stopPinnedAnim(pinnedSection);
-    const token = nextPinToken(pinnedSection);
 
     // Render only pinned items that still exist in DOM (permission-safe)
     const fragment = document.createDocumentFragment();
@@ -376,42 +460,18 @@ function renderPinnedNav(nav, options = {}) {
 
     pinnedList.innerHTML = '';
     pinnedList.appendChild(fragment);
-    pinnedSection.hidden = renderedCount === 0;
 
-    if (!reduce && animatedNode && renderedCount > 0) {
-        const targetHeight = pinnedSection.scrollHeight;
-        const anims = [];
+    if (renderedCount === 0) {
+        closePinnedSection(pinnedSection, null, false);
+    } else {
+        const shouldDelayReveal = Boolean(animateReveal && wasHidden);
+        openPinnedSection(pinnedSection, Boolean(animatePinId || shouldDelayReveal), 0);
 
-        if (targetHeight !== prevHeight) {
-            pinnedSection.style.overflow = 'hidden';
-            pinnedSection.style.height = `${prevHeight}px`;
-
-            const sectionAnim = animate(
-                pinnedSection,
-                {
-                    height: [`${prevHeight}px`, `${targetHeight}px`],
-                    opacity: wasHidden ? [0, 1] : [1, 1],
-                },
-                { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 },
-            );
-            anims.push(sectionAnim);
+        if (!reduce && shouldDelayReveal) {
+            animatePinnedItemsStagger(pinnedList, 70);
+        } else if (!reduce && animatedNode && !wasHidden) {
+            animateItemExpand(animatedNode);
         }
-
-        const itemAnim = animate(
-            animatedNode,
-            { opacity: [0, 1], y: [-8, 0], scale: [0.95, 1] },
-            { type: 'spring', stiffness: 460, damping: 30, mass: 0.65 },
-        );
-        anims.push(itemAnim);
-
-        pinnedSectionAnims.set(pinnedSection, anims);
-
-        Promise.all(anims).then(() => {
-            if (pinnedSectionTokens.get(pinnedSection) !== token) return;
-            animatedNode.style.opacity = '';
-            animatedNode.style.transform = '';
-            stopPinnedAnim(pinnedSection);
-        });
     }
 
     if (navStates.get(nav)?.visible) {
@@ -533,7 +593,15 @@ window.LazyNav = LazyNav;
 
 function initAllNavs() {
     document.querySelectorAll('[data-lazy-nav]').forEach(bindNav);
-    document.querySelectorAll('[data-lazy-nav-pinnable]').forEach((nav) => renderPinnedNav(nav));
+    document.querySelectorAll('[data-lazy-nav-pinnable]').forEach((nav) => {
+        if (initializedPinnedNavs.has(nav)) return;
+        initializedPinnedNavs.add(nav);
+        setTimeout(() => {
+            if (nav.isConnected) {
+                renderPinnedNav(nav, { animateReveal: true });
+            }
+        }, 320);
+    });
 }
 
 // Delegated pin/unpin click handler

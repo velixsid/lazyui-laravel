@@ -394,6 +394,24 @@ main::-webkit-scrollbar-track {
 }
 
 /* Pinnable Navigation Items (<x-lazy::layout.nav pinnable>) */
+.lazy-nav-pinned-section {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lazy-nav-pinned-section[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.lazy-nav-pinned-section[hidden] {
+    display: none;
+}
+
 .lazy-nav-pin-wrap > [data-lazy-nav-item] {
     transition:
         color 150ms ease,
@@ -465,6 +483,7 @@ main::-webkit-scrollbar-track {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .lazy-nav-pinned-section,
     .lazy-nav-pin-wrap > [data-lazy-nav-item],
     .lazy-nav-pin-wrap [data-lazy-nav-badge],
     .lazy-nav-pin-btn {

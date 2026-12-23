@@ -42,11 +42,13 @@
     @endif
 
     @if ($isPinnable)
-        <div data-lazy-nav-pinned hidden class="space-y-1">
-            <div data-lazy-nav-section-label class="px-2.5 py-1 text-xs font-medium text-muted">
-                <span>{{ $pinLabel }}</span>
+        <div data-lazy-nav-pinned hidden class="lazy-nav-pinned-section">
+            <div class="min-h-0 overflow-hidden space-y-1">
+                <div data-lazy-nav-section-label class="px-2.5 py-1 text-xs font-medium text-muted">
+                    <span>{{ $pinLabel }}</span>
+                </div>
+                <div data-lazy-nav-pinned-list class="space-y-0.5"></div>
             </div>
-            <div data-lazy-nav-pinned-list class="space-y-0.5"></div>
         </div>
     @endif
 
