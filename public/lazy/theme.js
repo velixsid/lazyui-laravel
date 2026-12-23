@@ -11,6 +11,7 @@ const LazySettings = {
     defaultPalette: window.defaultPalette || 'default',
     defaultAccent: window.defaultAccent || 'emerald',
     defaultFont: window.defaultFont || 'inter',
+    defaultRadius: window.defaultRadius || 'compact',
     htmlElement: document.documentElement,
     localStorageKey: window.localStorageKey || 'lazy_settings',
     eventKey: window.eventKey || 'lazy-settings',
@@ -20,6 +21,7 @@ const LazySettings = {
         this.setPalette(this._get('themePalette') || this.defaultPalette, false, false);
         this.setAccent(this._get('themeAccent') || this.defaultAccent, false, false);
         this.setFont(this._get('themeFont') || this.defaultFont, false, false);
+        this.setRadius(this._get('themeRadius') || this.defaultRadius, false, false);
         this.sentEvent(true);
     },
     /*
@@ -30,6 +32,7 @@ const LazySettings = {
         this.setStyle(this.defaultStyle, true, false);
         this.setPalette(this.defaultPalette, true, false);
         this.setFont(this.defaultFont, true, false);
+        this.setRadius(this.defaultRadius, true, false);
         this.setAccent(this.defaultAccent, true, false);
         this.sentEvent(true);
     },
@@ -111,6 +114,23 @@ const LazySettings = {
         if (saveInStore) this._setLocalStorage('themeFont', themeFont);
         this.sentEvent(dispatchEvent);
     },
+    /*
+        radius: 'sharp', 'compact', 'default', 'soft'
+    */
+    setRadius(radius = 'compact', saveInStore = true, dispatchEvent = true) {
+        const themeRadius = ['sharp', 'compact', 'default', 'soft'].includes(radius) ? radius : this.defaultRadius;
+        this.htmlElement.setAttribute('theme-radius', themeRadius);
+        this.DOMSettings({ themeRadius });
+        if (saveInStore) this._setLocalStorage('themeRadius', themeRadius);
+        this.sentEvent(dispatchEvent);
+    },
+    stepRadius(delta = 1) {
+        const radiusLevels = ['sharp', 'compact', 'default', 'soft'];
+        const current = this._get('themeRadius') || this.defaultRadius;
+        const currentIndex = Math.max(0, radiusLevels.indexOf(current));
+        const nextIndex = Math.min(radiusLevels.length - 1, Math.max(0, currentIndex + delta));
+        this.setRadius(radiusLevels[nextIndex]);
+    },
     DOMSettings(e) {
         const applySettings = () => {
             if (e?.themeMode) {
@@ -157,6 +177,47 @@ const LazySettings = {
                         const isActive = el.getAttribute('data-theme-font') === e.themeFont;
                         el.setAttribute('aria-pressed', String(isActive));
                         el.toggleAttribute('data-active', isActive);
+                    });
+                }
+
+                if (e?.themeRadius) {
+                    const radiusLevels = ['sharp', 'compact', 'default', 'soft'];
+                    const radiusPercents = [25, 50, 75, 100];
+                    const radiusIndex = Math.max(0, radiusLevels.indexOf(e.themeRadius));
+                    const radiusPercent = radiusPercents[radiusIndex];
+                    const radiusRatio = radiusIndex / (radiusLevels.length - 1);
+                    const radiusStop = `${radiusRatio * 100}%`;
+                    const radiusFillWidth = radiusIndex === 0
+                        ? '0px'
+                        : (radiusIndex === radiusLevels.length - 1
+                            ? '100%'
+                            : `calc(14px + (100% - 28px) * ${radiusRatio})`);
+
+                    setting.querySelectorAll('[data-theme-radius]').forEach((el) => {
+                        const isActive = el.getAttribute('data-theme-radius') === e.themeRadius;
+                        el.setAttribute('aria-pressed', String(isActive));
+                        el.toggleAttribute('data-active', isActive);
+                    });
+                    setting.querySelectorAll('[data-theme-radius-slider]').forEach((el) => {
+                        el.value = String(radiusIndex);
+                    });
+                    setting.querySelectorAll('[data-theme-radius-fill]').forEach((el) => {
+                        el.style.width = radiusFillWidth;
+                    });
+                    setting.querySelectorAll('[data-theme-radius-thumb]').forEach((el) => {
+                        el.style.left = radiusStop;
+                    });
+                    setting.querySelectorAll('[data-theme-radius-dec]').forEach((el) => {
+                        el.disabled = radiusIndex === 0;
+                    });
+                    setting.querySelectorAll('[data-theme-radius-inc]').forEach((el) => {
+                        el.disabled = radiusIndex === radiusLevels.length - 1;
+                    });
+                    setting.querySelectorAll('[data-theme-radius-label]').forEach((el) => {
+                        el.textContent = e.themeRadius.charAt(0).toUpperCase() + e.themeRadius.slice(1);
+                    });
+                    setting.querySelectorAll('[data-theme-radius-percent]').forEach((el) => {
+                        el.textContent = `${radiusPercent}%`;
                     });
                 }
             } catch (err) {
@@ -221,6 +282,7 @@ document.addEventListener('livewire:navigated', () => {
         themePalette: LazySettings._get('themePalette') || LazySettings.defaultPalette,
         themeAccent: LazySettings._get('themeAccent') || LazySettings.defaultAccent,
         themeFont: LazySettings._get('themeFont') || LazySettings.defaultFont,
+        themeRadius: LazySettings._get('themeRadius') || LazySettings.defaultRadius,
     });
 });
 
