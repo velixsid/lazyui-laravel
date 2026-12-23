@@ -2,6 +2,18 @@
 
 All notable changes to `velixs/lazyui` will be documented in this file.
 
+## v1.2.0 - 2026-12-23
+
+### Added
+- **Sidebar Compact Preset (`php artisan lazy:preset sidebar-compact`):** Added full-height collapsible single-sidebar preset (`272px` collapsing to `60px` icon rail with hover flyouts), aligned `h-12` topbar with `⌘K` search trigger, standard adaptive surface tokens, upward account popover, and pinnable navigation examples.
+- **Global Border Radius Mode (`theme-radius`):** Added global corner radius customization (`sharp`, `compact`, `default`, `soft`) overriding Tailwind v4 `--radius-sm` through `--radius-3xl` in `theme.css`, with `window.LazySettings.setRadius()` / `stepRadius()` persisted in `localStorage` and **`compact`** set as the new default.
+- **Global Shell Padding Token (`--shell-px` / `.lazy-shell-px`):** Unified responsive horizontal padding (`0.75rem / 1rem / 1.25rem`) across all layout presets and `<x-lazy::layout.container padded>` so headers and page content align consistently.
+- **Dark / Light Mode View Transition:** Added synchronized `260ms` GPU opacity cross-fade (`document.startViewTransition` with `html[data-theme-transition="true"]`) when toggling theme modes, respecting `prefers-reduced-motion`.
+
+### Changed
+- **Preferences Sheet Redesign (`settings-sheet.blade.php`):** Replaced the previous radius buttons with a stepped monochrome **dot-bar slider** (`−` / `+` buttons, discrete step markers, animated fill bar, and vertical pill thumb) paired with clean segmented pill tabs for **Surface**, **Palette**, and **Font**, synced across all presets and docs.
+- **Pinnable Navigation Animations:** Replaced Web Animations API height tweening with CSS `grid-template-rows` transitions for smooth expand/collapse, added a staggered per-item reveal with initial boot delay, and guarded against `livewire:navigated` double-initialization flicker using a `WeakSet`.
+
 ## v1.1.1 - 2026-12-17
 
 ### Added
