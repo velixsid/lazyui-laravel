@@ -49,11 +49,24 @@ const LazySettings = {
         }
 
         if (this.htmlElement.getAttribute('theme-mode') !== setToHTML) {
-            const $resetStyles = document.createElement('style');
-            $resetStyles.innerHTML = `*{ transition: unset !important; }`;
-            document.head.appendChild($resetStyles);
-            setTimeout(() => { $resetStyles.remove(); }, 50);
-            this.htmlElement.setAttribute('theme-mode', setToHTML);
+            const canTransition =
+                dispatchEvent &&
+                typeof document.startViewTransition === 'function' &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const applyTheme = () => {
+                this.htmlElement.setAttribute('theme-mode', setToHTML);
+            };
+
+            if (canTransition) {
+                this.htmlElement.setAttribute('data-theme-transition', 'true');
+                const transition = document.startViewTransition(applyTheme);
+                transition.finished.finally(() => {
+                    this.htmlElement.removeAttribute('data-theme-transition');
+                });
+            } else {
+                applyTheme();
+            }
         }
 
         const original = mode === 'auto' ? 'auto' : setToHTML;
