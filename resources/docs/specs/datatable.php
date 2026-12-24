@@ -156,6 +156,12 @@ return [
                 'default' => 'null',
                 'description' => 'Optional CSS width passed to DataTables (e.g., "120px").',
             ],
+            [
+                'name' => 'fixed',
+                'type' => "'left'|'right'|'start'|'end'|null",
+                'default' => 'null',
+                'description' => 'Pins the column to the left or right edge while horizontally scrolling (>= 640px) using pure CSS position: sticky with solid theme-aware backgrounds and scroll-edge shadows.',
+            ],
         ],
         '<x-lazy::datatable.search>' => [
             [

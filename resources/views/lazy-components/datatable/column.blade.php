@@ -9,6 +9,7 @@
     'hideable' => true,
     'visible' => true,
     'width' => null,
+    'fixed' => null,
 ])
 
 @php
@@ -34,6 +35,15 @@
         $colConfig['width'] = $width;
     }
 
+    $resolvedFixed = match ($fixed) {
+        'left', 'start' => 'left',
+        'right', 'end' => 'right',
+        default => null,
+    };
+    if ($resolvedFixed !== null) {
+        $colConfig['fixed'] = $resolvedFixed;
+    }
+
     $hasSlot = trim($slot->toHtml()) !== '';
 @endphp
 
@@ -44,5 +54,6 @@
     @if (! $orderable) data-orderable="false" @endif
     @if (! $hideable) data-hideable="false" @endif
     @if ($width) data-width="{{ $width }}" @endif
+    @if ($resolvedFixed) data-fixed="{{ $resolvedFixed }}" @endif
     {{ $attributes }}
 >{{ $resolvedLabel }}@if ($hasSlot)<template data-dt-col-template>{{ $slot }}</template>@endif</th>

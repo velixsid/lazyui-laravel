@@ -51,7 +51,7 @@ npm install datatables.net
 
 | Component | Props | Description |
 | :--- | :--- | :--- |
-| `<x-lazy::datatable.column>` | `data`, `name`, `label`, `align`, `orderable`, `searchable`, `control`, `hideable`, `visible`, `width` | Declares a column and optional custom cell Blade template. `name` defaults to `data` (only pass SQL `table.col` when using `JOIN`), `label` defaults to `Str::headline(data)`, `data` may be omitted for action columns. `control` accepts `true`, `'string'\|'number'\|'date'\|'datetime'`, `false`, or `null` (inherit root `columnControl`). |
+| `<x-lazy::datatable.column>` | `data`, `name`, `label`, `align`, `orderable`, `searchable`, `control`, `hideable`, `visible`, `width`, `fixed` | Declares a column and optional custom cell Blade template. `name` defaults to `data` (only pass SQL `table.col` when using `JOIN`), `label` defaults to `Str::headline(data)`, `data` may be omitted for action columns. `control` accepts `true`, `'string'\|'number'\|'date'\|'datetime'`, `false`, or `null` (inherit root `columnControl`). `fixed="left\|right"` pins the column on horizontal scroll (`>= 640px`). |
 | `<x-lazy::datatable.search>` | `placeholder`, `for` | Debounced global search input (`Escape` clears). |
 | `<x-lazy::datatable.filters>` | `mode="popover\|collapse"`, `title`, `width`, `label`, `for` | Filter button + active filter count badge; sends `filters[name]` query params on change. Mode `collapse` docks cleanly below the table header. |
 | `<x-lazy::datatable.column-toggle>` | `label`, `title`, `for` | Popover with checkboxes to toggle visibility of hideable columns. |

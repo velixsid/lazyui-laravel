@@ -364,16 +364,24 @@ const resolveNamedOrder = (userConfig) => {
         .filter(Boolean);
 };
 
+const normalizeFixedSide = (fixed) => {
+    if (fixed === 'left' || fixed === 'start') return 'left';
+    if (fixed === 'right' || fixed === 'end') return 'right';
+    return '';
+};
+
 const applyColumnAlignments = (tableEl, userConfig) => {
     if (Array.isArray(userConfig.columns) && userConfig.columns.length > 0) {
         userConfig.columns = userConfig.columns.map((col) => {
-            if (!col || typeof col !== 'object' || !col.align) return col;
-            const alignClass = normalizeAlignClass(col.align);
-            if (!alignClass) return col;
+            if (!col || typeof col !== 'object') return col;
+            const alignClass = col.align ? normalizeAlignClass(col.align) : '';
+            const fixedSide = normalizeFixedSide(col.fixed);
+            const fixedClass = fixedSide ? `dt-fixed-${fixedSide}` : '';
+            if (!alignClass && !fixedClass) return col;
             const { align, ...rest } = col;
             return {
                 ...rest,
-                className: [rest.className, alignClass].filter(Boolean).join(' '),
+                className: [rest.className, alignClass, fixedClass].filter(Boolean).join(' '),
             };
         });
         return;
@@ -383,14 +391,102 @@ const applyColumnAlignments = (tableEl, userConfig) => {
     const defs = [];
     headerCells.forEach((th, idx) => {
         const align = th.getAttribute('data-align') || th.getAttribute('align');
-        const alignClass = normalizeAlignClass(align);
-        if (alignClass) {
-            defs.push({ targets: idx, className: alignClass });
+        const fixedSide = normalizeFixedSide(th.getAttribute('data-fixed'));
+        const classes = [normalizeAlignClass(align), fixedSide ? `dt-fixed-${fixedSide}` : ''].filter(Boolean).join(' ');
+        if (classes) {
+            defs.push({ targets: idx, className: classes });
         }
     });
     if (defs.length > 0) {
         userConfig.columnDefs = [...(Array.isArray(userConfig.columnDefs) ? userConfig.columnDefs : []), ...defs];
     }
+};
+
+const syncFixedScrollState = (tableEl) => {
+    const tableWrap = tableEl?.closest('.dt-layout-table');
+    if (!(tableWrap instanceof HTMLElement)) return;
+    const maxScroll = Math.max(0, tableWrap.scrollWidth - tableWrap.clientWidth);
+    if (maxScroll <= 1) {
+        tableWrap.removeAttribute('data-dt-scrolled-left');
+        tableWrap.removeAttribute('data-dt-scrolled-right');
+        return;
+    }
+    tableWrap.toggleAttribute('data-dt-scrolled-left', tableWrap.scrollLeft > 1);
+    tableWrap.toggleAttribute('data-dt-scrolled-right', tableWrap.scrollLeft < maxScroll - 1);
+    if (tableWrap.hasAttribute('data-dt-scrolled-left')) {
+        tableWrap.setAttribute('data-dt-scrolled-left', 'true');
+    }
+    if (tableWrap.hasAttribute('data-dt-scrolled-right')) {
+        tableWrap.setAttribute('data-dt-scrolled-right', 'true');
+    }
+};
+
+const fixedScrollListeners = new WeakSet();
+
+const syncFixedColumns = (tableEl) => {
+    if (!(tableEl instanceof HTMLTableElement)) return;
+    const headerCells = Array.from(tableEl.querySelectorAll('thead tr:first-child th'));
+    if (headerCells.length === 0) return;
+
+    const hasFixed = headerCells.some((th) => th.classList.contains('dt-fixed-left') || th.classList.contains('dt-fixed-right'));
+    if (!hasFixed) return;
+
+    const tableWrap = tableEl.closest('.dt-layout-table');
+    if (tableWrap instanceof HTMLElement && !fixedScrollListeners.has(tableWrap)) {
+        fixedScrollListeners.add(tableWrap);
+        tableWrap.addEventListener('scroll', () => syncFixedScrollState(tableEl), { passive: true });
+    }
+
+    const leftOffsets = new Map();
+    const rightOffsets = new Map();
+    let leftAcc = 0;
+    let rightAcc = 0;
+    let lastLeftIdx = -1;
+    let firstRightIdx = -1;
+
+    headerCells.forEach((th, idx) => {
+        th.style.removeProperty('left');
+        th.style.removeProperty('right');
+        th.removeAttribute('data-dt-fixed-edge');
+        if (th.classList.contains('dt-fixed-left')) {
+            leftOffsets.set(idx, leftAcc);
+            leftAcc += th.getBoundingClientRect().width;
+            lastLeftIdx = idx;
+        }
+    });
+
+    for (let idx = headerCells.length - 1; idx >= 0; idx -= 1) {
+        const th = headerCells[idx];
+        if (th.classList.contains('dt-fixed-right')) {
+            rightOffsets.set(idx, rightAcc);
+            rightAcc += th.getBoundingClientRect().width;
+            firstRightIdx = idx;
+        }
+    }
+
+    const applyCellOffsets = (row) => {
+        if (row.classList.contains('dt-child-row')) return;
+        const cells = Array.from(row.children);
+        if (cells.length !== headerCells.length) return;
+        cells.forEach((cell, idx) => {
+            if (!(cell instanceof HTMLElement)) return;
+            cell.style.removeProperty('left');
+            cell.style.removeProperty('right');
+            cell.removeAttribute('data-dt-fixed-edge');
+            if (leftOffsets.has(idx)) {
+                cell.classList.add('dt-fixed-left');
+                cell.style.left = `${leftOffsets.get(idx)}px`;
+                if (idx === lastLeftIdx) cell.setAttribute('data-dt-fixed-edge', 'left');
+            } else if (rightOffsets.has(idx)) {
+                cell.classList.add('dt-fixed-right');
+                cell.style.right = `${rightOffsets.get(idx)}px`;
+                if (idx === firstRightIdx) cell.setAttribute('data-dt-fixed-edge', 'right');
+            }
+        });
+    };
+
+    tableEl.querySelectorAll('thead tr, tbody tr, tfoot tr').forEach(applyCellOffsets);
+    syncFixedScrollState(tableEl);
 };
 
 const renderExpandButton = () => `
@@ -1294,6 +1390,7 @@ const initDataTable = (tableEl) => {
     syncInfoUI(tableEl, instance);
     syncPaginationUI(tableEl, instance);
     updateFilterCount(tableEl);
+    syncFixedColumns(tableEl);
 
     const isAsyncTable = Boolean(options.ajax || options.serverSide);
     let initialLoadDone = !isAsyncTable;
@@ -1328,6 +1425,7 @@ const initDataTable = (tableEl) => {
 
     if (initialLoadDone) {
         markReady();
+        syncFixedColumns(tableEl);
         animateTableRows(tableEl, wrapper, userConfig);
     } else {
         instance.one('xhr.dt', () => {
@@ -1368,6 +1466,7 @@ const initDataTable = (tableEl) => {
         const prevHeight = lastTableHeight;
         markReady();
         tweenTableHeight(tableEl, wrapper, prevHeight, userConfig);
+        syncFixedColumns(tableEl);
         animateTableRows(tableEl, wrapper, userConfig);
     });
 
@@ -1655,6 +1754,7 @@ LazyUI.on('change', '[data-dt-col-toggle]', (checkbox) => {
     tableEl.style.removeProperty('width');
 
     instance.columns.adjust();
+    syncFixedColumns(tableEl);
 });
 
 // Selection
@@ -1947,6 +2047,7 @@ class DataTableComponent extends LazyBaseComponent {
         const searchRow = this.tableEl?.querySelector('tr.dt-col-search-row');
         if (this.tableEl && searchRow) {
             placeColumnSearchRow(this.tableEl, searchRow, position === 'bottom' ? 'bottom' : 'top');
+            syncFixedColumns(this.tableEl);
         }
         return this;
     }

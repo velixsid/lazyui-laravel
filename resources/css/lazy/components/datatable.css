@@ -503,6 +503,99 @@
     background-color: color-mix(in srgb, var(--color-elevated) 55%, transparent);
 }
 
+/* Sticky Fixed Columns (pure CSS position: sticky, zero plugin overhead) */
+@media (min-width: 640px) {
+    .lazy-datatable table.dataTable .dt-fixed-left,
+    .lazy-datatable table.dataTable .dt-fixed-right {
+        position: sticky;
+        z-index: 2;
+        transition: background-color 140ms ease, box-shadow 160ms ease;
+    }
+
+    .lazy-datatable table.dataTable thead th.dt-fixed-left,
+    .lazy-datatable table.dataTable thead th.dt-fixed-right {
+        z-index: 6;
+        background-color: color-mix(in srgb, var(--bg-elevated) 75%, var(--bg-card));
+    }
+
+    .lazy-datatable table.dataTable thead tr.dt-col-search-row th.dt-fixed-left,
+    .lazy-datatable table.dataTable thead tr.dt-col-search-row th.dt-fixed-right,
+    .lazy-datatable table.dataTable tfoot tr.dt-col-search-row th.dt-fixed-left,
+    .lazy-datatable table.dataTable tfoot tr.dt-col-search-row th.dt-fixed-right {
+        z-index: 6;
+        overflow: visible;
+        background-color: color-mix(in srgb, var(--bg-elevated) 25%, var(--bg-card));
+    }
+
+    .lazy-datatable table.dataTable tbody td.dt-fixed-left,
+    .lazy-datatable table.dataTable tbody td.dt-fixed-right {
+        background-color: var(--bg-card);
+    }
+
+    .lazy-datatable[data-striped] table.dataTable tbody tr:nth-child(even) > td.dt-fixed-left,
+    .lazy-datatable[data-striped] table.dataTable tbody tr:nth-child(even) > td.dt-fixed-right {
+        background-color: color-mix(in srgb, var(--color-elevated) 28%, var(--bg-card));
+    }
+
+    .lazy-datatable[data-hoverable] table.dataTable tbody tr:hover > td.dt-fixed-left,
+    .lazy-datatable[data-hoverable] table.dataTable tbody tr:hover > td.dt-fixed-right {
+        background-color: color-mix(in srgb, var(--bg-elevated) 35%, var(--bg-card));
+    }
+
+    .lazy-datatable table.dataTable tbody tr[data-selected="true"] > td.dt-fixed-left,
+    .lazy-datatable table.dataTable tbody tr[data-selected="true"] > td.dt-fixed-right {
+        background-color: color-mix(in srgb, var(--color-elevated) 55%, var(--bg-card));
+    }
+
+    .lazy-datatable table.dataTable tbody tr.dt-row-expanded > td.dt-fixed-left,
+    .lazy-datatable table.dataTable tbody tr.dt-row-expanded > td.dt-fixed-right {
+        background-color: color-mix(in oklab, var(--bg-elevated) 45%, var(--bg-card));
+    }
+
+    /* Subtle hairline edge divider + whisper-soft gradient fade when scrolling */
+    .lazy-datatable table.dataTable [data-dt-fixed-edge="left"]::after,
+    .lazy-datatable table.dataTable [data-dt-fixed-edge="right"]::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        width: 12px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 160ms ease;
+    }
+
+    .lazy-datatable table.dataTable [data-dt-fixed-edge="left"]::after {
+        right: -12px;
+        background: linear-gradient(
+            to right,
+            light-dark(rgb(0 0 0 / 0.045), rgb(0 0 0 / 0.22)),
+            transparent
+        );
+    }
+
+    .lazy-datatable table.dataTable [data-dt-fixed-edge="right"]::before {
+        left: -12px;
+        background: linear-gradient(
+            to left,
+            light-dark(rgb(0 0 0 / 0.045), rgb(0 0 0 / 0.22)),
+            transparent
+        );
+    }
+
+    .lazy-datatable .dt-layout-table[data-dt-scrolled-left="true"] [data-dt-fixed-edge="left"] {
+        box-shadow: inset -1px 0 0 color-mix(in srgb, var(--border-subtle) 50%, transparent);
+    }
+
+    .lazy-datatable .dt-layout-table[data-dt-scrolled-right="true"] [data-dt-fixed-edge="right"] {
+        box-shadow: inset 1px 0 0 color-mix(in srgb, var(--border-subtle) 50%, transparent);
+    }
+
+    .lazy-datatable .dt-layout-table[data-dt-scrolled-left="true"] [data-dt-fixed-edge="left"]::after,
+    .lazy-datatable .dt-layout-table[data-dt-scrolled-right="true"] [data-dt-fixed-edge="right"]::before {
+        opacity: 1;
+    }
+}
+
 /* Column Alignment: start | center | end */
 .lazy-datatable table.dataTable th.dt-align-start,
 .lazy-datatable table.dataTable td.dt-align-start,
@@ -556,6 +649,9 @@
 /* Per-Column Search Row */
 .lazy-datatable table.dataTable thead tr.dt-col-search-row th.dt-col-search-cell,
 .lazy-datatable table.dataTable tfoot tr.dt-col-search-row th.dt-col-search-cell {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
     padding: 0.375rem 0.75rem;
     background-color: color-mix(in oklab, var(--bg-elevated) 25%, transparent);
     font-weight: 400;
