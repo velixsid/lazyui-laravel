@@ -84,9 +84,9 @@ return [
             ],
             [
                 'name' => 'animate',
-                'type' => 'bool',
-                'default' => 'true',
-                'description' => 'Enables pre-JS skeleton shimmer, skeleton-to-table cross-fade, row stagger reveal (capped at 10 rows), pagination press feedback, and smooth height tweening. Set false to disable all motion.',
+                'type' => "bool|'fade'|'slide'|'slide-x'|'none'",
+                'default' => "'fade'",
+                'description' => "Row transition preset: 'fade' (default, clean with collapsed borders), 'slide' (vertical translateY + fade), 'slide-x' (horizontal translateX + fade), or false/'none' to disable all motion (including shimmer & height tweening). Boolean true maps to 'fade'.",
             ],
             [
                 'name' => 'config',
@@ -333,7 +333,7 @@ return [
         ],
         [
             'title' => 'Pre-JS Skeleton Loader & Toggleable Transitions',
-            'body' => 'Renders a pure CSS monochrome shimmer skeleton (.lazy-dt-skeleton) matching the table density before JS loads. Client-side tables reveal immediately on init, while SSR/AJAX tables keep the skeleton until the first xhr.dt + draw.dt (with error.dt fallback) and smoothly tween container height (getBoundingClientRect().height, >4px threshold) across redraws. Disable per table with :animate="false" or :config="[\'animate\' => false]"; respects prefers-reduced-motion: reduce.',
+            'body' => 'Renders a pure CSS monochrome shimmer skeleton (.lazy-dt-skeleton) matching the table density before JS loads. Client-side tables reveal immediately on init, while SSR/AJAX tables keep the skeleton until the first xhr.dt + draw.dt (with error.dt fallback) and smoothly tween container height (getBoundingClientRect().height, >4px threshold) across redraws. Choose preset via animate="fade|slide|slide-x|none" (or :animate="false" / :config="[\'animate\' => \'none\']"); respects prefers-reduced-motion: reduce.',
         ],
         [
             'title' => 'Zero jQuery & wire:navigate Safe',

@@ -1102,7 +1102,10 @@ const dockCollapseFilterPanels = (tableEl, wrapper) => {
 };
 
 const shouldAnimateTable = (wrapper, userConfig = {}) => {
-    if (wrapper?.getAttribute('data-dt-animate') === 'false' || userConfig.animate === false) return false;
+    const mode = wrapper?.getAttribute('data-dt-animate');
+    if (mode === 'none' || mode === 'false' || userConfig.animate === false || userConfig.animate === 'none') {
+        return false;
+    }
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 

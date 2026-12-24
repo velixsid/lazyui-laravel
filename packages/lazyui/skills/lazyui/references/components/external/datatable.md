@@ -30,7 +30,7 @@ npm install datatables.net
 | `border` | `'horizontal' \| 'dashed' \| 'full' \| 'none'` | `'horizontal'` | Controls row dividers, dashed dividers, full grid borders, or borderless rows. |
 | `striped` | `bool` | `false` | Adds alternating row shading. |
 | `hoverable` | `bool` | `true` | Highlights rows on pointer hover. |
-| `animate` | `bool` | `true` | Enables shimmer skeleton, cross-fade reveal, row stagger (capped at 10 rows), pagination press feedback, and smooth height tweening. Set `false` (or `:config="['animate' => false]"`) to disable. |
+| `animate` | `bool \| 'fade' \| 'slide' \| 'slide-x' \| 'none'` | `'fade'` | Row transition preset (`'fade'`, `'slide'`, `'slide-x'`, or `false`/`'none'` to disable all motion). Boolean `true` maps to `'fade'`. |
 | `config` | `array` | `[]` | Extra raw DataTables options merged into the instance config. |
 
 ---
@@ -195,8 +195,13 @@ Any control (`search`, `filters`, `column-toggle`, `length`, `info`, `pagination
 
 - **Pre-JS Skeleton (`.lazy-dt-skeleton`):** Pure CSS monochrome shimmer rendered before JS initializes, supporting `compact`, `default`, and `relaxed` densities to prevent unstyled table flashes on slow connections.
 - **SSR / AJAX Readiness:** Keeps the skeleton visible until the first `xhr.dt` + `draw.dt` (with `error.dt` fallback), and resets `data-dt-ready` on `livewire:navigating`. Subsequent reloads keep existing rows visible with the `data-dt-loading="true"` pulse.
-- **Row Stagger & Height Tweening:** Rows animate in (`380ms`, `translateY(10px → 0)`, `45ms` stagger capped at 10 rows) and `.dt-layout-table` smoothly tweens height (`340ms`) using `getBoundingClientRect().height` (`>4px` threshold) when row counts change.
-- **Opt-out & Accessibility:** Disable per table via `:animate="false"` or `:config="['animate' => false]"`, and automatically disabled when `prefers-reduced-motion: reduce` is enabled.
+- **Row Transition Presets (`animate`):**
+  - `'fade'` *(default)* — calm sequential fade-in (`360ms`, `40ms` stagger, capped at 10 rows) that stays clean with collapsed table borders.
+  - `'slide'` — fade-in + vertical rise (`380ms`, `translateY(10px → 0)`, `45ms` stagger).
+  - `'slide-x'` — fade-in + horizontal shift (`360ms`, `translateX(-8px → 0)`, `40ms` stagger).
+  - `false` / `'none'` — disables row reveal, shimmer, and height tweening completely.
+- **Smooth Height Tweening:** `.dt-layout-table` smoothly tweens height (`340ms`) using `getBoundingClientRect().height` (`>4px` threshold) when row counts change.
+- **Opt-out & Accessibility:** Configure via `animate="slide"`, `:animate="false"`, or `:config="['animate' => 'none']"`; automatically disabled when `prefers-reduced-motion: reduce` is enabled.
 
 ---
 

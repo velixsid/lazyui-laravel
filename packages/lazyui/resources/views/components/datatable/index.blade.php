@@ -11,7 +11,7 @@
     'border' => 'horizontal',
     'striped' => false,
     'hoverable' => true,
-    'animate' => true,
+    'animate' => 'fade',
     'config' => [],
 ])
 
@@ -21,6 +21,11 @@
     $hasBulk = isset($bulk) && trim($bulk->toHtml()) !== '';
     $hasFooter = isset($footer) && trim($footer->toHtml()) !== '';
     $resolvedColumnControl = $columnControl === true ? 'top' : ($columnControl ?: null);
+    $resolvedAnimate = match (true) {
+        $animate === false, $animate === 'none', $animate === 'false' => 'none',
+        in_array($animate, ['fade', 'slide', 'slide-x'], true) => $animate,
+        default => 'fade',
+    };
 
     $dtConfig = array_filter([
         'ajax' => $src,
@@ -39,7 +44,7 @@
 <div
     data-density="{{ $density }}"
     data-border="{{ $border }}"
-    data-dt-animate="{{ $animate ? 'true' : 'false' }}"
+    data-dt-animate="{{ $resolvedAnimate }}"
     @if ($striped) data-striped @endif
     @if ($hoverable) data-hoverable @endif
     {{ $attributes->class(['lazy-datatable lazy-surface relative w-full rounded-2xl bg-card']) }}

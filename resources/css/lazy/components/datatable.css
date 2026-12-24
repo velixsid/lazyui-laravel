@@ -52,7 +52,8 @@
 /* Table Base */
 .lazy-datatable table.dataTable {
     width: 100% !important;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     text-align: left;
     font-size: 0.875rem;
     margin: 0 !important;
@@ -203,21 +204,21 @@
     opacity: 1;
 }
 
-/* Borders: horizontal (default) | dashed | full | none */
+/* Borders: horizontal (default) | dashed | full | none (on td so borders glide with animated rows) */
 .lazy-datatable table.dataTable tbody tr {
-    border-bottom: 1px solid color-mix(in srgb, var(--color-subtle) 45%, transparent);
     transition: background-color 140ms ease;
 }
 
-.lazy-datatable[data-border="dashed"] table.dataTable tbody tr {
+.lazy-datatable table.dataTable tbody td {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-subtle) 45%, transparent);
+}
+
+.lazy-datatable[data-border="dashed"] table.dataTable tbody td {
     border-bottom: 1px dashed color-mix(in srgb, var(--color-subtle) 60%, transparent);
 }
 
-.lazy-datatable table.dataTable tbody tr:last-child {
-    border-bottom: 0;
-}
-
-.lazy-datatable[data-border="none"] table.dataTable tbody tr {
+.lazy-datatable table.dataTable tbody tr:last-child td,
+.lazy-datatable[data-border="none"] table.dataTable tbody td {
     border-bottom: 0;
 }
 
@@ -354,11 +355,25 @@
     animation: lazy-dt-reveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.lazy-datatable[data-dt-animate="fade"] table.dataTable tbody tr.lazy-dt-row-enter,
 .lazy-datatable[data-dt-animate="true"] table.dataTable tbody tr.lazy-dt-row-enter {
+    animation: lazy-dt-row-fade 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--dt-row-idx, 0) * 40ms);
+}
+
+.lazy-datatable[data-dt-animate="slide"] table.dataTable tbody tr.lazy-dt-row-enter {
     animation: lazy-dt-row-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--dt-row-idx, 0) * 45ms);
 }
 
+.lazy-datatable[data-dt-animate="slide-x"] table.dataTable tbody tr.lazy-dt-row-enter {
+    animation: lazy-dt-row-slide-x 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--dt-row-idx, 0) * 40ms);
+}
+
+.lazy-datatable[data-dt-animate="none"] > .dt-container,
+.lazy-datatable[data-dt-animate="none"] .lazy-dt-skeleton-bar,
+.lazy-datatable[data-dt-animate="none"] table.dataTable tbody tr.lazy-dt-row-enter,
 .lazy-datatable[data-dt-animate="false"] > .dt-container,
 .lazy-datatable[data-dt-animate="false"] .lazy-dt-skeleton-bar,
 .lazy-datatable[data-dt-animate="false"] table.dataTable tbody tr.lazy-dt-row-enter {
@@ -425,6 +440,15 @@
     }
 }
 
+@keyframes lazy-dt-row-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
 @keyframes lazy-dt-row-in {
     from {
         opacity: 0;
@@ -436,10 +460,21 @@
     }
 }
 
+@keyframes lazy-dt-row-slide-x {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .lazy-dt-skeleton-bar,
     .lazy-datatable[data-dt-ready="true"] > .dt-container,
-    .lazy-datatable[data-dt-animate="true"] table.dataTable tbody tr.lazy-dt-row-enter {
+    .lazy-datatable table.dataTable tbody tr.lazy-dt-row-enter {
         animation: none !important;
     }
 }

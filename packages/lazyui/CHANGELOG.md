@@ -2,6 +2,12 @@
 
 All notable changes to `velixs/lazyui` will be documented in this file.
 
+## v1.2.2 - 2026-12-24
+
+### Changed
+- **DataTable Animation Presets (`<x-lazy::datatable animate="...">`):** Upgraded `:animate` to accept transition presets — `'fade'` *(new default, pairs cleanly with collapsed borders)*, `'slide'` (vertical `translateY` + fade), `'slide-x'` (horizontal `translateX` + fade), and `'none'` / `false` (disable all motion). Backward compatible with `:animate="true|false"` and `:config="['animate' => '...']"`.
+- **Docs & Skill References:** Updated `resources/docs/specs/datatable.php` and `skills/lazyui/references/components/external/datatable.md` with the new animation preset options.
+
 ## v1.2.1 - 2026-12-24
 
 ### Added

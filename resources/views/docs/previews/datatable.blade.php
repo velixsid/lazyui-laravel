@@ -437,6 +437,23 @@ PHP;
                         ]"
                     />
                 </div>
+
+                <div class="inline-flex items-center gap-2 text-xs text-secondary">
+                    <span class="font-medium text-muted">Animate</span>
+                    <x-lazy::select
+                        id="dt-pg-animate"
+                        size="sm"
+                        value="fade"
+                        native
+                        class="w-28"
+                        :options="[
+                            ['value' => 'fade', 'label' => 'Fade'],
+                            ['value' => 'slide', 'label' => 'Slide'],
+                            ['value' => 'slide-x', 'label' => 'Slide X'],
+                            ['value' => 'none', 'label' => 'None'],
+                        ]"
+                    />
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
@@ -661,6 +678,7 @@ JS"
         const filterModeEl = document.getElementById('dt-pg-filter-mode');
         const expandModeEl = document.getElementById('dt-pg-expand-mode');
         const colSearchPosEl = document.getElementById('dt-pg-col-search-pos');
+        const animateEl = document.getElementById('dt-pg-animate');
         const stripedEl = document.getElementById('dt-pg-striped');
         const hoverableEl = document.getElementById('dt-pg-hoverable');
         const codeEl = document.getElementById('dt-pg-code');
@@ -668,7 +686,7 @@ JS"
         const copyLabel = document.getElementById('dt-pg-copy-label');
         const eventLog = document.getElementById('dt-pg-event-log');
 
-        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !colSearchPosEl || !stripedEl || !hoverableEl || !codeEl) return;
+        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !colSearchPosEl || !animateEl || !stripedEl || !hoverableEl || !codeEl) return;
 
         let collapseToggleBtn = null;
         let collapsePanel = null;
@@ -756,11 +774,13 @@ JS"
             const filterMode = filterModeEl.value;
             const expandMode = expandModeEl.value;
             const colSearchPos = colSearchPosEl.value;
+            const animateMode = animateEl.value;
             const striped = stripedEl.checked;
             const hoverable = hoverableEl.checked;
 
             dtCard.setAttribute('data-density', density);
             dtCard.setAttribute('data-border', border);
+            dtCard.setAttribute('data-dt-animate', animateMode);
 
             if (striped) dtCard.setAttribute('data-striped', '');
             else dtCard.removeAttribute('data-striped');
@@ -782,6 +802,8 @@ JS"
             ];
             if (density !== 'default') attrs.push(`density="${density}"`);
             if (border !== 'horizontal') attrs.push(`border="${border}"`);
+            if (animateMode === 'none') attrs.push(':animate="false"');
+            else if (animateMode !== 'fade') attrs.push(`animate="${animateMode}"`);
             if (striped) attrs.push('striped');
             if (!hoverable) attrs.push(':hoverable="false"');
 
@@ -848,6 +870,12 @@ JS"
 
         [densityEl, borderEl, filterModeEl, expandModeEl, colSearchPosEl, stripedEl, hoverableEl].forEach((el) => {
             el.addEventListener('change', sync);
+        });
+
+        animateEl.addEventListener('change', () => {
+            sync();
+            const table = window.LazyDataTable?.get('docs-dt-playground');
+            table?.reload(false);
         });
 
         copyBtn?.addEventListener('click', async () => {
