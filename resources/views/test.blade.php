@@ -57,6 +57,81 @@
             </div>
         </div>
 
+        {{-- DataTable Skeleton & Initial Load (Top for quick refresh testing) --}}
+        <section class="space-y-4">
+            <div>
+                <h2 class="text-base font-medium text-primary">DataTable Skeleton &amp; Loading (<code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">src="/test/api/datatable"</code>)</h2>
+                <p class="text-sm text-secondary">Refresh halaman untuk melihat skeleton shimmer selama latency simulasi <strong>900ms</strong> sebelum tabel SSR tampil halus tanpa glitch. Search/paginate berikutnya memakai pulse pada baris yang sudah ada.</p>
+            </div>
+
+            <x-lazy::datatable
+                id="test-ssr-datatable"
+                src="{{ route('test.api.datatable') }}"
+                :server-side="true"
+                :page-length="5"
+                hoverable
+            >
+                <x-slot:header>
+                    <x-lazy::datatable.search placeholder="Cari nama, email, atau divisi..." />
+                    <x-lazy::datatable.length :menu="[5, 10, 25]" />
+                </x-slot:header>
+
+                <x-slot:columns>
+                    <x-lazy::datatable.column data="name" label="Name" />
+                    <x-lazy::datatable.column data="email" label="Email" />
+                    <x-lazy::datatable.column data="department" label="Department" />
+                    <x-lazy::datatable.column data="joined_at" label="Joined" align="end" />
+                </x-slot:columns>
+
+                <x-slot:footer>
+                    <x-lazy::datatable.info />
+                    <x-lazy::datatable.pagination />
+                </x-slot:footer>
+            </x-lazy::datatable>
+
+            <x-lazy::datatable
+                id="test-client-datatable"
+                density="compact"
+                :page-length="5"
+                :animate="false"
+                hoverable
+            >
+                <x-slot:header>
+                    <span class="text-xs font-medium text-secondary">Client-Side (Static Rows · <code class="font-mono">animate="false"</code>)</span>
+                    <x-lazy::datatable.search placeholder="Cari..." />
+                </x-slot:header>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Location</th>
+                        <th class="dt-align-end">Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Budi Santoso</td>
+                        <td>Senior Engineer</td>
+                        <td>Jakarta</td>
+                        <td class="dt-align-end">2024-02-12</td>
+                    </tr>
+                    <tr>
+                        <td>Siti Aminah</td>
+                        <td>Product Designer</td>
+                        <td>Bandung</td>
+                        <td class="dt-align-end">2023-11-05</td>
+                    </tr>
+                    <tr>
+                        <td>Rizky Pratama</td>
+                        <td>Product Manager</td>
+                        <td>Surabaya</td>
+                        <td class="dt-align-end">2024-06-21</td>
+                    </tr>
+                </tbody>
+            </x-lazy::datatable>
+        </section>
+
         {{-- Action Triggers --}}
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-lazy::card title="1. Compact Dialog" description="Select, Autocomplete, Pickers, Dropdown, Popover, Context Menu & Toast di dalam Dialog sempit.">

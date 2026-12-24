@@ -31,6 +31,42 @@ Route::get('/test/api/options', function (Request $request) {
     return response()->json($items);
 })->name('test.api.options');
 
+Route::get('/test/api/datatable', function (Request $request) {
+    usleep(900000);
+
+    $rows = [
+        ['id' => 1, 'name' => 'Budi Santoso', 'email' => 'budi@example.com', 'department' => 'Engineering', 'salary' => 18500000, 'joined_at' => '2024-02-12'],
+        ['id' => 2, 'name' => 'Siti Aminah', 'email' => 'siti@example.com', 'department' => 'Design', 'salary' => 14200000, 'joined_at' => '2023-11-05'],
+        ['id' => 3, 'name' => 'Rizky Pratama', 'email' => 'rizky@example.com', 'department' => 'Product', 'salary' => 16800000, 'joined_at' => '2024-06-21'],
+        ['id' => 4, 'name' => 'Dewi Lestari', 'email' => 'dewi@example.com', 'department' => 'Marketing', 'salary' => 12900000, 'joined_at' => '2022-08-14'],
+        ['id' => 5, 'name' => 'Andi Wijaya', 'email' => 'andi@example.com', 'department' => 'Engineering', 'salary' => 21000000, 'joined_at' => '2021-03-30'],
+        ['id' => 6, 'name' => 'Nadia Putri', 'email' => 'nadia@example.com', 'department' => 'Operations', 'salary' => 13400000, 'joined_at' => '2024-01-19'],
+        ['id' => 7, 'name' => 'Fajar Nugroho', 'email' => 'fajar@example.com', 'department' => 'Finance', 'salary' => 15600000, 'joined_at' => '2023-07-08'],
+        ['id' => 8, 'name' => 'Rina Kusuma', 'email' => 'rina@example.com', 'department' => 'Design', 'salary' => 14900000, 'joined_at' => '2024-09-02'],
+    ];
+
+    $search = mb_strtolower(trim((string) $request->input('search.value', '')));
+    $filtered = $search === ''
+        ? $rows
+        : array_values(array_filter(
+            $rows,
+            fn (array $row): bool => str_contains(mb_strtolower($row['name']), $search)
+                || str_contains(mb_strtolower($row['email']), $search)
+                || str_contains(mb_strtolower($row['department']), $search)
+        ));
+
+    $start = max(0, (int) $request->input('start', 0));
+    $length = (int) $request->input('length', 5);
+    $sliced = $length > 0 ? array_slice($filtered, $start, $length) : $filtered;
+
+    return response()->json([
+        'draw' => (int) $request->input('draw', 1),
+        'recordsTotal' => count($rows),
+        'recordsFiltered' => count($filtered),
+        'data' => $sliced,
+    ]);
+})->name('test.api.datatable');
+
 if (file_exists(base_path('routes/docs.php'))) {
     require base_path('routes/docs.php');
 }

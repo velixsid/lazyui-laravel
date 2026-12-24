@@ -11,7 +11,7 @@
     'border' => 'horizontal',
     'striped' => false,
     'hoverable' => true,
-    'flush' => false,
+    'animate' => true,
     'config' => [],
 ])
 
@@ -39,23 +39,16 @@
 <div
     data-density="{{ $density }}"
     data-border="{{ $border }}"
+    data-dt-animate="{{ $animate ? 'true' : 'false' }}"
     @if ($striped) data-striped @endif
     @if ($hoverable) data-hoverable @endif
-    @if ($flush) data-flush @endif
-    {{ $attributes->class([
-        'lazy-datatable relative w-full',
-        'rounded-none bg-transparent' => $flush,
-        'lazy-surface rounded-2xl bg-card' => ! $flush,
-    ]) }}
+    {{ $attributes->class(['lazy-datatable lazy-surface relative w-full rounded-2xl bg-card']) }}
 >
     @if ($hasBulk)
         <div
             data-dt-bulk-bar
             hidden
-            @class([
-                'overflow-hidden border-b border-subtle/50 bg-elevated/45',
-                'rounded-t-2xl' => ! $flush,
-            ])
+            class="overflow-hidden rounded-t-2xl border-b border-subtle/50 bg-elevated/45"
         >
             <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs">
                 <div class="flex items-center gap-2">
@@ -79,6 +72,25 @@
             {{ $header }}
         </div>
     @endif
+
+    <div class="lazy-dt-skeleton" aria-hidden="true" role="presentation">
+        <div class="lazy-dt-skeleton-head flex items-center gap-6">
+            <span class="lazy-dt-skeleton-bar h-2.5 w-24 rounded-full"></span>
+            <span class="lazy-dt-skeleton-bar h-2.5 w-32 rounded-full"></span>
+            <span class="lazy-dt-skeleton-bar hidden h-2.5 w-20 rounded-full sm:block"></span>
+            <span class="lazy-dt-skeleton-bar ml-auto hidden h-2.5 w-16 rounded-full md:block"></span>
+        </div>
+        <div class="lazy-dt-skeleton-body">
+            @foreach ([['w-36', 'w-44', 'w-20', 'w-14'], ['w-28', 'w-52', 'w-24', 'w-12'], ['w-40', 'w-36', 'w-16', 'w-16'], ['w-32', 'w-48', 'w-20', 'w-10'], ['w-36', 'w-40', 'w-24', 'w-14']] as $row)
+                <div class="lazy-dt-skeleton-row flex items-center gap-6">
+                    <span class="lazy-dt-skeleton-bar h-3 {{ $row[0] }} max-w-[35%] rounded-full"></span>
+                    <span class="lazy-dt-skeleton-bar h-3 {{ $row[1] }} max-w-[38%] rounded-full opacity-75"></span>
+                    <span class="lazy-dt-skeleton-bar hidden h-3 {{ $row[2] }} rounded-full opacity-60 sm:block"></span>
+                    <span class="lazy-dt-skeleton-bar ml-auto hidden h-3 {{ $row[3] }} rounded-full opacity-50 md:block"></span>
+                </div>
+            @endforeach
+        </div>
+    </div>
 
     <table
         id="{{ $tableId }}"

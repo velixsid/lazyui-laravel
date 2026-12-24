@@ -1101,6 +1101,82 @@ const dockCollapseFilterPanels = (tableEl, wrapper) => {
     });
 };
 
+const shouldAnimateTable = (wrapper, userConfig = {}) => {
+    if (wrapper?.getAttribute('data-dt-animate') === 'false' || userConfig.animate === false) return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+const heightAnimations = new WeakMap();
+
+const tweenTableHeight = (tableEl, wrapper, fromHeight, userConfig = {}) => {
+    if (!shouldAnimateTable(wrapper, userConfig) || !fromHeight || fromHeight <= 0) return;
+    const tableWrap = tableEl?.closest('.dt-layout-table');
+    if (!(tableWrap instanceof HTMLElement)) return;
+
+    const prevAnim = heightAnimations.get(tableWrap);
+    if (prevAnim) {
+        try {
+            prevAnim.stop?.();
+        } catch {
+            // ignore
+        }
+        heightAnimations.delete(tableWrap);
+    }
+
+    tableWrap.style.height = '';
+    tableWrap.style.overflowY = '';
+    const toHeight = tableWrap.getBoundingClientRect().height;
+    if (Math.abs(toHeight - fromHeight) <= 4) return;
+
+    tableWrap.style.height = `${fromHeight}px`;
+    tableWrap.style.overflowY = 'hidden';
+
+    const ctrl = animate(
+        tableWrap,
+        { height: [`${fromHeight}px`, `${toHeight}px`] },
+        { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+    );
+    heightAnimations.set(tableWrap, ctrl);
+
+    ctrl.finished
+        .then(() => {
+            if (heightAnimations.get(tableWrap) === ctrl) {
+                tableWrap.style.height = '';
+                tableWrap.style.overflowY = '';
+                heightAnimations.delete(tableWrap);
+            }
+        })
+        .catch(() => {
+            tableWrap.style.height = '';
+            tableWrap.style.overflowY = '';
+        });
+};
+
+const animateTableRows = (tableEl, wrapper, userConfig = {}) => {
+    if (!tableEl || !shouldAnimateTable(wrapper, userConfig)) return;
+
+    const tbody = tableEl.querySelector(':scope > tbody');
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll(':scope > tr')).filter(
+        (tr) => !tr.classList.contains('dt-child-row') && !tr.querySelector(':scope > td.dt-empty'),
+    );
+    if (rows.length === 0) return;
+
+    rows.forEach((tr) => {
+        tr.classList.remove('lazy-dt-row-enter');
+        tr.style.removeProperty('--dt-row-idx');
+    });
+
+    // Force style reset so rapid redraws (e.g. search typing) cleanly replay the stagger
+    void tbody.offsetWidth;
+
+    rows.forEach((tr, idx) => {
+        tr.style.setProperty('--dt-row-idx', String(Math.min(idx, 10)));
+        tr.classList.add('lazy-dt-row-enter');
+    });
+};
+
 const initDataTable = (tableEl) => {
     if (!(tableEl instanceof HTMLTableElement)) return null;
     if (instances.has(tableEl) || DataTable.isDataTable(tableEl)) {
@@ -1216,8 +1292,59 @@ const initDataTable = (tableEl) => {
     syncPaginationUI(tableEl, instance);
     updateFilterCount(tableEl);
 
+    const isAsyncTable = Boolean(options.ajax || options.serverSide);
+    let initialLoadDone = !isAsyncTable;
+    let lastTableHeight = 0;
+
+    const markReady = () => {
+        if (wrapper && wrapper.getAttribute('data-dt-ready') !== 'true') {
+            wrapper.setAttribute('data-dt-ready', 'true');
+        }
+    };
+
+    const captureHeight = () => {
+        if (!wrapper) return;
+        if (wrapper.getAttribute('data-dt-ready') !== 'true') {
+            const skel = wrapper.querySelector(':scope > .lazy-dt-skeleton');
+            if (skel instanceof HTMLElement) {
+                const h = skel.getBoundingClientRect().height;
+                if (h > 0) {
+                    lastTableHeight = h;
+                }
+            }
+            return;
+        }
+        const tableWrap = tableEl.closest('.dt-layout-table');
+        if (tableWrap instanceof HTMLElement && !heightAnimations.has(tableWrap)) {
+            const h = tableWrap.getBoundingClientRect().height;
+            if (h > 0) {
+                lastTableHeight = h;
+            }
+        }
+    };
+
+    if (initialLoadDone) {
+        markReady();
+        animateTableRows(tableEl, wrapper, userConfig);
+    } else {
+        instance.one('xhr.dt', () => {
+            initialLoadDone = true;
+        });
+        instance.one('error.dt', () => {
+            initialLoadDone = true;
+            captureHeight();
+            markReady();
+            tweenTableHeight(tableEl, wrapper, lastTableHeight, userConfig);
+        });
+    }
+
+    instance.on('preDraw.dt', () => {
+        captureHeight();
+    });
+
     instance.on('processing.dt', (_e, _settings, processing) => {
         if (processing) {
+            captureHeight();
             tableEl.setAttribute('data-dt-loading', 'true');
         } else {
             tableEl.removeAttribute('data-dt-loading');
@@ -1231,9 +1358,14 @@ const initDataTable = (tableEl) => {
         syncInfoUI(tableEl, instance);
         syncPaginationUI(tableEl, instance);
 
-        const tbody = tableEl.querySelector('tbody');
-        if (!tbody) return;
-        animate(tbody, { opacity: [0.35, 1] }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
+        if (!initialLoadDone) {
+            return;
+        }
+
+        const prevHeight = lastTableHeight;
+        markReady();
+        tweenTableHeight(tableEl, wrapper, prevHeight, userConfig);
+        animateTableRows(tableEl, wrapper, userConfig);
     });
 
     (wrapper || tableEl).dispatchEvent(
@@ -1256,6 +1388,11 @@ const destroyAllDataTables = () => {
     closeColOpMenu();
     document.querySelectorAll('table[data-lazy-datatable]').forEach((tableEl) => {
         const wrapper = tableEl.closest('.lazy-datatable') || tableEl;
+        wrapper.removeAttribute('data-dt-ready');
+        tableEl.querySelectorAll('tr.lazy-dt-row-enter').forEach((tr) => {
+            tr.classList.remove('lazy-dt-row-enter');
+            tr.style.removeProperty('--dt-row-idx');
+        });
         DataTableComponent.getInstance(wrapper)?.dispose();
         const configAttr = tableEl.getAttribute('data-dt-config');
         const userConfig = configAttr ? JSON.parse(configAttr) : {};
