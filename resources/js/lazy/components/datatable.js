@@ -1636,7 +1636,25 @@ LazyUI.on('change', '[data-dt-col-toggle]', (checkbox) => {
     const colIdx = Number(checkbox.getAttribute('data-dt-col-toggle'));
     if (!instance || Number.isNaN(colIdx)) return;
 
+    const userConfig = tableConfigs.get(tableEl);
     instance.column(colIdx).visible(checkbox.checked);
+
+    // Reset stale inline widths assigned during initial render (unless explicitly configured)
+    // so newly revealed columns expand the table naturally and trigger horizontal scroll.
+    const cols = tableEl.querySelectorAll(':scope > colgroup > col');
+    cols.forEach((col, i) => {
+        if (!userConfig?.columns?.[i]?.width) {
+            col.style.removeProperty('width');
+        }
+    });
+    tableEl.querySelectorAll('thead tr:first-child th').forEach((th, i) => {
+        if (!userConfig?.columns?.[i]?.width) {
+            th.style.removeProperty('width');
+        }
+    });
+    tableEl.style.removeProperty('width');
+
+    instance.columns.adjust();
 });
 
 // Selection

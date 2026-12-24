@@ -502,6 +502,10 @@ PHP;
 
                     <x-lazy::datatable.column data="department_name" name="department_name" label="Department" />
 
+                    <x-lazy::datatable.column data="email" name="users.email" label="Email" :visible="false" />
+
+                    <x-lazy::datatable.column data="joined_at" name="users.joined_at" label="Joined" control="date" :visible="false" />
+
                     <x-lazy::datatable.column data="salary" name="users.salary" label="Salary" control="number" />
 
                     <x-lazy::datatable.column data="created_at" name="users.created_at" label="Created" control="datetime" />
