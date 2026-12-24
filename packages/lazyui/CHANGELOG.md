@@ -2,6 +2,19 @@
 
 All notable changes to `velixs/lazyui` will be documented in this file.
 
+## v1.2.3 - 2026-12-24
+
+### Added
+- **Sticky / Fixed DataTable Columns (`<x-lazy::datatable.column fixed="left|right">`):** Added zero-plugin sticky column pinning (`>= 640px`, aliases `start`/`end`) using pure CSS `position: sticky` with automatic cumulative `left`/`right` offset calculation (`syncFixedColumns()`), solid theme-aware backgrounds across `thead`, `dt-col-search-row`, `tbody`, `striped`, `hover`, `selected`, and `expanded` states, plus hairline dividers and a subtle `12px` gradient scroll-edge fade.
+- **Playground Controls (`/docs/external/datatable`):** Added an **Animate** preset selector (`Fade`, `Slide`, `Slide X`, `None`) with live replay and hidden-by-default `Email` & `Joined` columns for testing column toggle + horizontal scroll.
+
+### Changed
+- **Synced Row Borders on Animated Tables (`datatable.css`):** Switched `.lazy-datatable table.dataTable` to `border-collapse: separate; border-spacing: 0;` and moved `border-bottom` onto `tbody td` so row divider lines glide smoothly together with cell content during `slide` and `slide-x` animations.
+
+### Fixed
+- **Hidden Column Toggle Horizontal Scroll (`datatable.css`, `datatable.js`):** Replaced `width: 100% !important` with `width: auto !important; min-width: 100% !important;`, cleared stale inline `<col>`/`<th>` widths (respecting explicit `width`), and called `instance.columns.adjust()` on `[data-dt-col-toggle]` so newly revealed `:visible="false"` columns trigger smooth horizontal scrolling without squishing or rerendering.
+- **`Col Control` Overlap on Sticky Columns (`datatable.css`, `datatable.js`):** Clipped per-column search cells (`position: relative; z-index: 1; overflow: hidden;`) so inputs such as `dd/mm/yyyy` never bleed over pinned columns, raised sticky header/search cells (`z-index: 6` with `overflow: visible`), and synced sticky offsets inside `setColumnControlPosition()`.
+
 ## v1.2.2 - 2026-12-24
 
 ### Changed
