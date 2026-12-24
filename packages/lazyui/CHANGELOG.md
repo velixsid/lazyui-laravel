@@ -2,6 +2,15 @@
 
 All notable changes to `velixs/lazyui` will be documented in this file.
 
+## v1.2.1 - 2026-12-24
+
+### Added
+- **DataTable Pre-JS Skeleton Loader (`<x-lazy::datatable>`):** Added pure CSS monochrome shimmer skeleton (`.lazy-dt-skeleton`) supporting all densities (`compact`, `default`, `relaxed`) to prevent unstyled table FOUC on slow connections. For SSR/AJAX tables, the skeleton stays visible until the first `xhr.dt` + `draw.dt` (with `error.dt` fallback), and resets cleanly during `livewire:navigating`.
+- **Toggleable DataTable Row & Height Animations (`:animate="true|false"`):** Added smooth GPU-accelerated row stagger reveal (`380ms`, `translateY(10px → 0)`, `45ms` stagger capped at 10 rows), synchronized `300ms` skeleton-to-table cross-fade, pagination `active:scale(0.95)` micro-feedback, and `340ms` height tweening when row counts change (e.g., pagination/search). Can be disabled per table via `:animate="false"` or `:config="['animate' => false]"`, and respects `prefers-reduced-motion: reduce`.
+
+### Fixed
+- **DataTable Height Jump on Equal-Size Redraws (`datatable.js`):** Standardized height measurement using `getBoundingClientRect().height` instead of mixing `offsetHeight` with `scrollHeight`, guarded against capturing mid-tween heights, and raised the minimum diff threshold to `4px` to eliminate false height shifts when horizontal scrollbars are present.
+
 ## v1.2.0 - 2026-12-23
 
 ### Added

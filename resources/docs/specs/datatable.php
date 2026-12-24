@@ -5,8 +5,8 @@ return [
         'yajra/laravel-datatables-oracle' => '^13.3',
     ],
     'file_notes' => [
-        'resources/js/lazy/components/datatable.js' => 'Zero-jQuery DataTables.net v2 runtime with composable Blade slots, DOM column parsing, {row.*}/{bulk.*} interpolation, external for="table-id" controls, ColumnControl, expandable rows, and declarative DELETE.',
-        'resources/css/lazy/components/datatable.css' => 'Adaptive density, border variants, pagination pills, and semantic token styling for DataTables (including external controls).',
+        'resources/js/lazy/components/datatable.js' => 'Zero-jQuery DataTables.net v2 runtime with composable Blade slots, DOM column parsing, {row.*}/{bulk.*} interpolation, external for="table-id" controls, ColumnControl, expandable rows, declarative DELETE, SSR skeleton readiness, row stagger reveal, and smooth height tweening.',
+        'resources/css/lazy/components/datatable.css' => 'Adaptive density, border variants, pre-JS shimmer skeleton (.lazy-dt-skeleton), row reveal keyframes, pagination pills, and semantic token styling for DataTables (including external controls).',
     ],
     'props' => [
         '<x-lazy::datatable>' => [
@@ -81,6 +81,12 @@ return [
                 'type' => 'bool',
                 'default' => 'true',
                 'description' => 'Highlights rows on pointer hover.',
+            ],
+            [
+                'name' => 'animate',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Enables pre-JS skeleton shimmer, skeleton-to-table cross-fade, row stagger reveal (capped at 10 rows), pagination press feedback, and smooth height tweening. Set false to disable all motion.',
             ],
             [
                 'name' => 'config',
@@ -324,6 +330,10 @@ return [
         [
             'title' => 'Laravel SSR & Yajra ColumnControl Protocol',
             'body' => 'Keep controllers pure JSON using DataTables::eloquent($query)->toJson(). Inputs inside <x-lazy::datatable.filters> are sent as filters[name], and ColumnControl rules follow DataTables columns[i][columnControl][search] ({ value, logic, type }), supported natively by yajra/laravel-datatables-oracle.',
+        ],
+        [
+            'title' => 'Pre-JS Skeleton Loader & Toggleable Transitions',
+            'body' => 'Renders a pure CSS monochrome shimmer skeleton (.lazy-dt-skeleton) matching the table density before JS loads. Client-side tables reveal immediately on init, while SSR/AJAX tables keep the skeleton until the first xhr.dt + draw.dt (with error.dt fallback) and smoothly tween container height (getBoundingClientRect().height, >4px threshold) across redraws. Disable per table with :animate="false" or :config="[\'animate\' => false]"; respects prefers-reduced-motion: reduce.',
         ],
         [
             'title' => 'Zero jQuery & wire:navigate Safe',
