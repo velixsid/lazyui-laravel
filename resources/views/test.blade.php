@@ -73,7 +73,29 @@
             >
                 <x-slot:header>
                     <x-lazy::datatable.search placeholder="Cari nama, email, atau divisi..." />
-                    <x-lazy::datatable.length :menu="[5, 10, 25]" />
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-lazy::datatable.filters mode="popover" title="Filter Data">
+                            <x-lazy::select
+                                name="department"
+                                label="Department (Custom Select)"
+                                size="sm"
+                                searchable
+                                clearable
+                                placeholder="All departments"
+                                :options="[
+                                    ['value' => 'Engineering', 'label' => 'Engineering'],
+                                    ['value' => 'Design', 'label' => 'Design'],
+                                    ['value' => 'Product', 'label' => 'Product'],
+                                    ['value' => 'Marketing', 'label' => 'Marketing'],
+                                    ['value' => 'Operations', 'label' => 'Operations'],
+                                    ['value' => 'Finance', 'label' => 'Finance'],
+                                ]"
+                            />
+                        </x-lazy::datatable.filters>
+
+                        <x-lazy::datatable.length :menu="[5, 10, 25]" />
+                    </div>
                 </x-slot:header>
 
                 <x-slot:columns>

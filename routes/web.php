@@ -46,14 +46,24 @@ Route::get('/test/api/datatable', function (Request $request) {
     ];
 
     $search = mb_strtolower(trim((string) $request->input('search.value', '')));
-    $filtered = $search === ''
-        ? $rows
-        : array_values(array_filter(
-            $rows,
-            fn (array $row): bool => str_contains(mb_strtolower($row['name']), $search)
+    $departmentFilter = trim((string) $request->input('filters.department', ''));
+
+    $filtered = array_values(array_filter(
+        $rows,
+        function (array $row) use ($search, $departmentFilter): bool {
+            if ($departmentFilter !== '' && strcasecmp($row['department'], $departmentFilter) !== 0) {
+                return false;
+            }
+
+            if ($search === '') {
+                return true;
+            }
+
+            return str_contains(mb_strtolower($row['name']), $search)
                 || str_contains(mb_strtolower($row['email']), $search)
-                || str_contains(mb_strtolower($row['department']), $search)
-        ));
+                || str_contains(mb_strtolower($row['department']), $search);
+        }
+    ));
 
     $start = max(0, (int) $request->input('start', 0));
     $length = (int) $request->input('length', 5);

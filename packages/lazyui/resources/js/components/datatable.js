@@ -1896,6 +1896,7 @@ const reloadFilteredTable = (el) => {
 };
 
 LazyUI.on('change', 'form[data-dt-filters]', (form) => {
+    if (form.dataset.dtResetting === '1') return;
     reloadFilteredTable(form);
 });
 
@@ -1964,16 +1965,38 @@ LazyUI.on('click', '[data-dt-filter-toggle]', (btn) => {
     }
 });
 
+const resetCustomFilterWidgets = (form) => {
+    const widgetResolvers = [
+        ['[data-lazy-select]', (el) => window.LazySelect?.get(el)?.clear?.()],
+        ['[data-lazy-autocomplete]', (el) => window.LazyAutocomplete?.get(el)?.clear?.()],
+        ['[data-lazy-datepicker]', (el) => window.LazyDatePicker?.get(el)?.clear?.()],
+        ['[data-lazy-timepicker]', (el) => window.LazyTimePicker?.get(el)?.clear?.()],
+        ['[data-lazy-colorpicker]', (el) => window.LazyColorPicker?.get(el)?.clear?.()],
+        ['[data-lazy-number]', (el) => window.LazyNumberInput?.get(el)?.setValue?.(null, false)],
+        ['[data-lazy-otp]', (el) => window.LazyOtpInput?.get(el)?.setValue?.('', false)],
+    ];
+
+    widgetResolvers.forEach(([selector, resetFn]) => {
+        form.querySelectorAll(selector).forEach(resetFn);
+    });
+};
+
 LazyUI.on('click', '[data-dt-filter-reset]', (btn) => {
     const { tableEl } = resolveControlTarget(btn);
     if (!tableEl) return;
     findControls(tableEl, 'form[data-dt-filters]').forEach((form) => {
         if (!(form instanceof HTMLFormElement)) return;
-        form.reset();
-        form.querySelectorAll('[data-lazy-datepicker-clear]').forEach((clearBtn) => clearBtn.click());
-        form.querySelectorAll('input[type="hidden"]').forEach((input) => {
-            input.value = '';
-        });
+        form.dataset.dtResetting = '1';
+        try {
+            form.reset();
+            resetCustomFilterWidgets(form);
+            form.querySelectorAll('[data-lazy-datepicker-clear]').forEach((clearBtn) => clearBtn.click());
+            form.querySelectorAll('input[type="hidden"]').forEach((input) => {
+                input.value = '';
+            });
+        } finally {
+            delete form.dataset.dtResetting;
+        }
     });
 
     reloadFilteredTable(btn);

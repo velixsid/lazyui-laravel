@@ -92,6 +92,14 @@ if (steps) {
     - `LazyTiptap.get(id)?.editor` / `LazyTiptapDocument.get(id)?.editor` (Tiptap v3 Editor)
 - **Global singletons** that are not bound to a single DOM element remain static: `LazyToast.*`, `LazyAlert.*`, `LazySettings.*`, `LazyMotion.*`.
 
+### Core Event & Navigation Utilities (`window.LazyUI`)
+
+Always use LazyUI's central delegated event dispatcher instead of raw `document.addEventListener(...)` when wiring delegated DOM events or `wire:navigate` cleanups:
+
+- `window.LazyUI.on(eventType, selector, handler)` — registers on 1 shared listener per event type (`selector = null` for all targets). Handler receives `(matched, event)`. Returns an `unsubscribe()` function.
+- `window.LazyUI.onNavigate(cleanup)` — registers a cleanup callback that runs on `livewire:navigating` (before Livewire swaps the DOM) and returns an `unsubscribe()` function. (Note: `livewire:navigated` is only for re-initializing freshly swapped DOM nodes.)
+- See [references/core.md](references/core.md) for all other `window.LazyUI` utilities (`animate`, `spring`, `floating`, `scrollLock`, `scrollbar`, `BaseComponent`) so you never reimplement what already exists in core.
+
 ---
 
 ## 4. Preset & Template References
