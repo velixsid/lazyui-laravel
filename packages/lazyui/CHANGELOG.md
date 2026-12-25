@@ -2,6 +2,14 @@
 
 All notable changes to `velixs/lazyui` will be documented in this file.
 
+## v1.2.4 - 2026-12-25
+
+### Fixed
+- **DataTable Filter Reset for Custom Inputs (`datatable.js`):** Added `resetCustomFilterWidgets()` inside `[data-dt-filter-reset]` to clear all custom LazyUI inputs (`select`, `autocomplete`, `date-picker`, `time-picker`, `color-picker`, `number-input`, `otp-input`) both visually and in hidden fields, with a `form.dataset.dtResetting` guard so resetting multiple filters triggers only one AJAX reload.
+
+### Documentation
+- **Core JS Skill Reference (`skills/lazyui/SKILL.md`, `references/core.md`):** Added explicit guidance for `window.LazyUI.on` and `window.LazyUI.onNavigate` (`livewire:navigating`), and documented all core runtime utilities (`animate`, `spring`, `floating`, `scrollLock`, `scrollbar`, `BaseComponent`).
+
 ## v1.2.3 - 2026-12-24
 
 ### Added
